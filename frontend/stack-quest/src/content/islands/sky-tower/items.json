@@ -1,0 +1,342 @@
+[
+  {
+    "id": "st-001", "island": "sky-tower", "level": 1, "type": "recall", "difficulty": 2,
+    "tags": ["http-caching", "cache-control"],
+    "prompt": "Which Cache-Control directive means 'you may store this, but must revalidate with the server before every use'?",
+    "accept": ["no-cache"],
+    "explanation": "no-cache allows storing but forces revalidation (for example with If-None-Match). Despite its name it does not forbid caching; that is no-store.",
+    "followUps": ["st-002"],
+    "codex": "st-caching",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control"
+  },
+  {
+    "id": "st-002", "island": "sky-tower", "level": 1, "type": "mcq", "difficulty": 1,
+    "tags": ["http-caching", "cache-control"],
+    "prompt": "A response contains a user's bank statement. Which Cache-Control directive stops any cache from storing it?",
+    "accept": ["no-store"],
+    "options": ["max-age=0", "no-cache", "no-store", "public"],
+    "answer": 2,
+    "explanation": "no-store tells every cache (browser, proxy, CDN) not to store the response at all.",
+    "codex": "st-caching",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control"
+  },
+  {
+    "id": "st-003", "island": "sky-tower", "level": 1, "type": "recall", "difficulty": 1,
+    "tags": ["rate-limiting", "status-codes"],
+    "prompt": "Which HTTP status code means 'you sent too many requests, slow down'?",
+    "accept": ["429|too many requests"],
+    "explanation": "429 Too Many Requests, optionally with a Retry-After header telling the client when to try again.",
+    "followUps": ["st-013"],
+    "codex": "st-flow",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+  },
+  {
+    "id": "st-004", "island": "sky-tower", "level": 1, "type": "mcq", "difficulty": 2,
+    "tags": ["pagination", "database"],
+    "prompt": "What is the main weakness of offset pagination (Skip/Take) on a large, changing table?",
+    "accept": ["skip|scan|slow", "shift|duplicate|missing|inconsistent"],
+    "options": ["It cannot be sorted", "Deep pages are slow because skipped rows are still read, and inserts shift items between pages", "It only works with GUID keys", "It cannot be used with EF Core"],
+    "answer": 1,
+    "explanation": "The database must walk all skipped rows, so page 10,000 is slow, and rows added or removed between requests cause duplicates or gaps. Keyset pagination fixes both.",
+    "followUps": ["st-020"],
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/ef/core/querying/pagination"
+  },
+  {
+    "id": "st-005", "island": "sky-tower", "level": 1, "type": "recall", "difficulty": 1,
+    "tags": ["distributed-cache", "aspnet-core"],
+    "prompt": "Which ASP.NET Core interface abstracts a cache shared by all app instances (for example Redis)?",
+    "accept": ["IDistributedCache|distributed cache"],
+    "explanation": "IDistributedCache stores byte[] or string values in an external store such as Redis or SQL Server, so every instance sees the same data.",
+    "codex": "st-caching",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/distributed"
+  },
+  {
+    "id": "st-006", "island": "sky-tower", "level": 1, "type": "order", "difficulty": 2,
+    "tags": ["cache-aside", "caching"],
+    "prompt": "Put the cache-aside read pattern in order.",
+    "steps": [
+      "Look the key up in the cache",
+      "On a miss, load the data from the database",
+      "Store it in the cache with an expiration",
+      "Return the data to the caller"
+    ],
+    "explanation": "Cache-aside: the application checks the cache, falls back to the data store on a miss and populates the cache. Writes update the store and invalidate the cached entry.",
+    "codex": "st-caching",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+  },
+  {
+    "id": "st-007", "island": "sky-tower", "level": 1, "type": "explain", "difficulty": 2,
+    "tags": ["scaling", "stateless"],
+    "prompt": "Explain why stateless API instances are easy to scale horizontally.",
+    "accept": ["any instance|any server|any node", "shared|redis|database|external store", "load balancer|balancer", "sticky|session|memory"],
+    "minKeywords": 3,
+    "explanation": "If no request depends on data held in one instance's memory, a load balancer can send any request to any instance, and you can add or remove instances freely. State goes to shared stores (database, Redis), so no sticky sessions are needed.",
+    "codex": "st-ops",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/scale-out"
+  },
+  {
+    "id": "st-008", "island": "sky-tower", "level": 1, "type": "mcq", "difficulty": 1,
+    "tags": ["testing", "unit-tests"],
+    "prompt": "In the test pyramid, which kind of test should you have the most of?",
+    "accept": ["unit"],
+    "options": ["End-to-end UI tests", "Manual tests", "Unit tests", "Load tests"],
+    "answer": 2,
+    "explanation": "Unit tests are fast, isolated and cheap to maintain, so they form the base. Integration tests sit in the middle and a few end-to-end tests cover critical journeys.",
+    "codex": "st-ops",
+    "source": "https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices"
+  },
+  {
+    "id": "st-009", "island": "sky-tower", "level": 1, "type": "recall", "difficulty": 1,
+    "tags": ["health-checks", "aspnet-core"],
+    "prompt": "Which method maps a health check endpoint such as /healthz in ASP.NET Core?",
+    "accept": ["MapHealthChecks"],
+    "explanation": "builder.Services.AddHealthChecks() registers checks; app.MapHealthChecks(\"/healthz\") exposes them and returns Healthy, Degraded or Unhealthy.",
+    "codex": "st-ops",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks"
+  },
+  {
+    "id": "st-010", "island": "sky-tower", "level": 2, "type": "bug", "difficulty": 2,
+    "tags": ["pagination", "keyset", "ef-core"],
+    "prompt": "This keyset query should return the 20 posts after lastId, but it returns the wrong rows. Click the faulty line.",
+    "code": "var page = await db.Posts\n    .OrderBy(p => p.Id)\n    .Where(p => p.Id < lastId)\n    .Take(20)\n    .ToListAsync();",
+    "bugLine": 3,
+    "explanation": "With ascending order, the next page is the rows with Id greater than the last one seen: .Where(p => p.Id > lastId).",
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/ef/core/querying/pagination"
+  },
+  {
+    "id": "st-011", "island": "sky-tower", "level": 2, "type": "bug", "difficulty": 3,
+    "tags": ["background-service", "hosted-services"],
+    "prompt": "This worker blocks a clean shutdown. Click the faulty line.",
+    "code": "public class Worker(IQueue queue) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        while (true)\n        {\n            await queue.ProcessNextAsync(stoppingToken);\n            await Task.Delay(1000, stoppingToken);\n        }\n    }\n}",
+    "bugLine": 5,
+    "explanation": "The loop never checks the token. Use while (!stoppingToken.IsCancellationRequested) so the host can stop the service gracefully.",
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services"
+  },
+  {
+    "id": "st-012", "island": "sky-tower", "level": 2, "type": "mcq", "difficulty": 2,
+    "tags": ["rate-limiting", "aspnet-core"],
+    "prompt": "Which ASP.NET Core rate-limiting algorithm allows short bursts up to a bucket size and refills permits at a steady rate?",
+    "accept": ["token bucket|token"],
+    "options": ["Fixed window", "Sliding window", "Token bucket", "Concurrency"],
+    "answer": 2,
+    "explanation": "The token bucket limiter adds tokens every replenishment period up to a limit; each request spends one, so bursts are allowed while the long-term rate stays bounded.",
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit"
+  },
+  {
+    "id": "st-013", "island": "sky-tower", "level": 2, "type": "recall", "difficulty": 3,
+    "tags": ["rate-limiting", "aspnet-core", "status-codes"],
+    "prompt": "What status code does ASP.NET Core's rate limiter return by default when it rejects a request, and what do you usually set instead?",
+    "accept": ["503", "429"],
+    "minKeywords": 2,
+    "explanation": "The default RejectionStatusCode is 503 Service Unavailable. Set options.RejectionStatusCode = StatusCodes.Status429TooManyRequests so clients know to back off.",
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit"
+  },
+  {
+    "id": "st-014", "island": "sky-tower", "level": 2, "type": "explain", "difficulty": 3,
+    "tags": ["output-caching", "response-caching"],
+    "prompt": "Explain the difference between response caching and output caching in ASP.NET Core.",
+    "accept": ["headers|Cache-Control|HTTP", "server|server-side", "tag|evict|invalidate", "client|browser|bypass"],
+    "minKeywords": 3,
+    "explanation": "Response caching follows HTTP cache headers, so clients can bypass it (for example with no-cache). Output caching is configured on the server, ignores client cache headers, can evict entries by tag and locks resources to avoid stampedes.",
+    "codex": "st-caching",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/output"
+  },
+  {
+    "id": "st-015", "island": "sky-tower", "level": 2, "type": "order", "difficulty": 2,
+    "tags": ["testing", "integration-tests"],
+    "prompt": "Put the steps of an ASP.NET Core integration test with WebApplicationFactory in order.",
+    "steps": [
+      "Create a WebApplicationFactory<Program>",
+      "Replace external services (for example the database) in ConfigureTestServices",
+      "Create an HttpClient with CreateClient()",
+      "Send an HTTP request to the endpoint",
+      "Assert the status code and response body"
+    ],
+    "explanation": "WebApplicationFactory boots the real app in memory with a TestServer; you swap infrastructure, then exercise the full pipeline over HTTP.",
+    "codex": "st-ops",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests"
+  },
+  {
+    "id": "st-016", "island": "sky-tower", "level": 2, "type": "mcq", "difficulty": 2,
+    "tags": ["http-caching", "etag"],
+    "prompt": "The browser sends If-None-Match with an ETag that still matches. What does the server reply?",
+    "accept": ["304|not modified"],
+    "options": ["200 OK with the full body", "204 No Content", "304 Not Modified with no body", "412 Precondition Failed"],
+    "answer": 2,
+    "explanation": "304 Not Modified tells the cache its stored copy is still valid, saving the body transfer.",
+    "codex": "st-caching",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/304"
+  },
+  {
+    "id": "st-017", "island": "sky-tower", "level": 2, "type": "recall", "difficulty": 2,
+    "tags": ["health-checks", "probes"],
+    "prompt": "Which kind of probe tells the load balancer whether an instance can accept traffic right now (for example, its database is reachable)?",
+    "accept": ["readiness|ready"],
+    "explanation": "A readiness probe checks dependencies and takes the instance out of rotation while it fails. A liveness probe only checks the process is alive and triggers a restart.",
+    "followUps": ["st-026"],
+    "codex": "st-ops",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks"
+  },
+  {
+    "id": "st-018", "island": "sky-tower", "level": 2, "type": "mcq", "difficulty": 2,
+    "tags": ["queues", "architecture"],
+    "prompt": "What is the main purpose of queue-based load leveling?",
+    "accept": ["spike|burst|peak|smooth", "queue|buffer|decouple"],
+    "options": ["Encrypting messages between services", "Buffering bursts of work so a slower service processes them at its own pace", "Replacing the database", "Guaranteeing responses in under 10 ms"],
+    "answer": 1,
+    "explanation": "A queue between producer and consumer absorbs spikes; consumers drain it at a sustainable rate, so the service does not fall over under peak load.",
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+  },
+  {
+    "id": "st-019", "island": "sky-tower", "level": 3, "type": "explain", "difficulty": 4,
+    "tags": ["caching", "invalidation", "stampede"],
+    "prompt": "A product price changes, but users see the old price for minutes, and when the cache expires the database spikes. Explain how you would fix both.",
+    "accept": ["expiration|TTL|expire", "invalidate|evict|tag|remove", "stampede|concurrent|lock|single", "HybridCache|output cache"],
+    "minKeywords": 3,
+    "explanation": "Invalidate on write (remove the key, or EvictByTagAsync for output-cached pages) and keep a sensible expiration as a safety net. The spike is a cache stampede: use HybridCache or output caching, which let only one caller rebuild a missing entry while others wait.",
+    "codex": "st-caching",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/hybrid"
+  },
+  {
+    "id": "st-020", "island": "sky-tower", "level": 3, "type": "explain", "difficulty": 3,
+    "tags": ["pagination", "keyset"],
+    "prompt": "Compare offset and keyset pagination for an infinite-scroll feed with millions of rows.",
+    "accept": ["index", "last|cursor|seek|key", "skip|offset", "jump|page number|arbitrary"],
+    "minKeywords": 3,
+    "explanation": "Keyset pagination filters on the last key seen (WHERE Id > @last) and uses the index, so every page is equally fast and stable under inserts; it fits infinite scroll. Offset pagination reads and skips rows (slow deep pages, shifting results) but lets users jump to any page number.",
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/ef/core/querying/pagination"
+  },
+  {
+    "id": "st-021", "island": "sky-tower", "level": 3, "type": "bug", "difficulty": 3,
+    "tags": ["scaling", "stateless"],
+    "prompt": "This API runs on four instances behind a load balancer and carts randomly disappear. Click the line that breaks horizontal scaling.",
+    "code": "[ApiController]\n[Route(\"cart\")]\npublic class CartController : ControllerBase\n{\n    private static readonly Dictionary<string, Cart> Carts = new();\n\n    [HttpPost(\"items\")]\n    public IActionResult Add(CartItem item) { /* ... */ return NoContent(); }\n}",
+    "bugLine": 5,
+    "explanation": "A static dictionary keeps state in one instance's memory (and is not thread-safe). The next request may hit another instance. Store carts in a shared store such as Redis or the database.",
+    "codex": "st-ops",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/scale-out"
+  },
+  {
+    "id": "st-022", "island": "sky-tower", "level": 3, "type": "mcq", "difficulty": 3,
+    "tags": ["queues", "background-service"],
+    "prompt": "A request triggers a PDF report that takes two minutes to build. What is the best design?",
+    "accept": ["queue", "background|worker|hosted", "202|accepted|status"],
+    "options": ["Start Task.Run inside the controller and return immediately", "Enqueue a job, return 202 Accepted with a status URL, and let a background worker build it", "Keep the HTTP request open for two minutes", "Build it in the Angular client"],
+    "answer": 1,
+    "explanation": "Fire-and-forget Task.Run is lost on restart and escapes the host's lifetime. A queue plus a BackgroundService (or a separate worker) is durable and scales independently; the client polls or gets notified (for example via SignalR).",
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services"
+  },
+  {
+    "id": "st-023", "island": "sky-tower", "level": 3, "type": "order", "difficulty": 3,
+    "tags": ["caching", "architecture"],
+    "prompt": "Order the cache layers a GET request can hit, from closest to the user to the source of truth.",
+    "steps": [
+      "Browser HTTP cache",
+      "CDN or reverse-proxy cache",
+      "ASP.NET Core output cache",
+      "Distributed cache (Redis)",
+      "Database"
+    ],
+    "explanation": "Each layer closer to the user saves more work. Cache-Control headers govern the browser and CDN; output caching and the distributed cache live behind your API.",
+    "codex": "st-caching",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+  },
+  {
+    "id": "st-024", "island": "sky-tower", "level": 3, "type": "recall", "difficulty": 3,
+    "tags": ["hybridcache", "caching"],
+    "prompt": "Which .NET caching library combines an in-memory layer, an optional distributed layer and stampede protection behind one GetOrCreateAsync call?",
+    "accept": ["HybridCache|hybrid cache"],
+    "explanation": "HybridCache (Microsoft.Extensions.Caching.Hybrid, registered with AddHybridCache) uses a local L1 cache and an optional IDistributedCache L2, and ensures only one caller runs the factory for a given key.",
+    "codex": "st-caching",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/hybrid"
+  },
+  {
+    "id": "st-025", "island": "sky-tower", "level": 3, "type": "explain", "difficulty": 3,
+    "tags": ["testing", "strategy"],
+    "prompt": "Describe a testing strategy for an Angular front end with an ASP.NET Core API.",
+    "accept": ["unit", "integration|WebApplicationFactory", "e2e|end-to-end|Playwright|Cypress", "fast|speed|cost|slow|flaky", "few|pyramid|most|critical"],
+    "minKeywords": 3,
+    "explanation": "Many fast unit tests (services, components, domain logic), integration tests that run the API pipeline in memory with WebApplicationFactory and a test database, and a few end-to-end tests through the browser for critical journeys, because they are slow and more fragile.",
+    "codex": "st-ops",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests"
+  },
+  {
+    "id": "st-026", "island": "sky-tower", "level": 3, "type": "mcq", "difficulty": 4,
+    "tags": ["health-checks", "probes"],
+    "prompt": "Should your liveness endpoint fail when the database is down?",
+    "accept": ["no|not", "readiness|ready", "restart"],
+    "options": ["Yes, so the orchestrator restarts the app", "No: restarting will not fix the database; report it from the readiness endpoint instead", "Yes, and the readiness endpoint should always return Healthy", "Health checks cannot check databases"],
+    "answer": 1,
+    "explanation": "A failing liveness probe causes restarts, which cannot fix an external outage and may cascade. Put dependency checks behind the readiness endpoint so traffic is routed away until the database returns.",
+    "codex": "st-ops",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks"
+  },
+  {
+    "id": "st-f01", "island": "sky-tower", "level": 4, "type": "forge", "difficulty": 3,
+    "tags": ["rate-limiting", "aspnet-core"],
+    "prompt": "Protect /search: register a fixed window limiter named \"fixed\", make rejections return 429, add the middleware and apply the policy to the endpoint.",
+    "code": "var builder = WebApplication.CreateBuilder(args);\n\nvar app = builder.Build();\napp.MapGet(\"/search\", Search);\napp.Run();",
+    "checks": [
+      { "pattern": "builder\\.Services\\.AddRateLimiter\\(", "mustMatch": true, "message": "Call builder.Services.AddRateLimiter(...)." },
+      { "pattern": "AddFixedWindowLimiter\\(\\s*(policyName\\s*:\\s*)?\"fixed\"", "mustMatch": true, "message": "Add a fixed window limiter named \"fixed\"." },
+      { "pattern": "RejectionStatusCode\\s*=\\s*(429|StatusCodes\\.Status429TooManyRequests)", "mustMatch": true, "message": "Set RejectionStatusCode to 429." },
+      { "pattern": "app\\.UseRateLimiter\\(\\s*\\)", "mustMatch": true, "message": "Add app.UseRateLimiter()." },
+      { "pattern": "\\.RequireRateLimiting\\(\\s*\"fixed\"\\s*\\)", "mustMatch": true, "message": "Apply .RequireRateLimiting(\"fixed\") to /search." }
+    ],
+    "explanation": "builder.Services.AddRateLimiter(o => { o.RejectionStatusCode = 429; o.AddFixedWindowLimiter(\"fixed\", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromSeconds(10); }); }); then app.UseRateLimiter(); and app.MapGet(\"/search\", Search).RequireRateLimiting(\"fixed\");",
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit"
+  },
+  {
+    "id": "st-f02", "island": "sky-tower", "level": 4, "type": "forge", "difficulty": 3,
+    "tags": ["output-caching", "aspnet-core"],
+    "prompt": "Cache /products on the server for 60 seconds and tag it \"products\" so it can be evicted after an update. Don't forget the middleware.",
+    "code": "builder.Services.AddOutputCache();\n\nvar app = builder.Build();\napp.MapGet(\"/products\", GetProducts);\napp.Run();",
+    "checks": [
+      { "pattern": "app\\.UseOutputCache\\(\\s*\\)", "mustMatch": true, "message": "Add app.UseOutputCache()." },
+      { "pattern": "\\.CacheOutput\\(", "mustMatch": true, "message": "Call .CacheOutput(...) on the endpoint." },
+      { "pattern": "\\.Expire\\(\\s*TimeSpan\\.FromSeconds\\(\\s*60\\s*\\)\\s*\\)", "mustMatch": true, "message": "Expire after TimeSpan.FromSeconds(60)." },
+      { "pattern": "\\.Tag\\(\\s*\"products\"\\s*\\)", "mustMatch": true, "message": "Tag the entry \"products\"." }
+    ],
+    "explanation": "app.UseOutputCache(); app.MapGet(\"/products\", GetProducts).CacheOutput(p => p.Expire(TimeSpan.FromSeconds(60)).Tag(\"products\")); After a write, call IOutputCacheStore.EvictByTagAsync(\"products\", ct).",
+    "codex": "st-caching",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/output"
+  },
+  {
+    "id": "st-f03", "island": "sky-tower", "level": 4, "type": "forge", "difficulty": 3,
+    "tags": ["pagination", "keyset", "ef-core"],
+    "prompt": "Rewrite this offset query as keyset pagination: return the next 20 posts after lastId, ordered by Id.",
+    "code": "var page = await db.Posts\n    .OrderBy(p => p.Id)\n    .Skip((pageNumber - 1) * 20)\n    .Take(20)\n    .ToListAsync();",
+    "checks": [
+      { "pattern": "\\.Skip\\(", "mustMatch": false, "message": "Remove Skip(); keyset pagination does not skip rows." },
+      { "pattern": "\\.Where\\(\\s*p\\s*=>\\s*p\\.Id\\s*>\\s*lastId\\s*\\)", "mustMatch": true, "message": "Filter with .Where(p => p.Id > lastId)." },
+      { "pattern": "\\.OrderBy\\(\\s*p\\s*=>\\s*p\\.Id\\s*\\)", "mustMatch": true, "message": "Keep .OrderBy(p => p.Id)." },
+      { "pattern": "\\.Take\\(\\s*20\\s*\\)", "mustMatch": true, "message": "Keep .Take(20)." }
+    ],
+    "explanation": "db.Posts.Where(p => p.Id > lastId).OrderBy(p => p.Id).Take(20) seeks straight to the next rows through the primary key index, so every page costs the same.",
+    "codex": "st-flow",
+    "source": "https://learn.microsoft.com/en-us/ef/core/querying/pagination"
+  },
+  {
+    "id": "st-f04", "island": "sky-tower", "level": 4, "type": "forge", "difficulty": 4,
+    "tags": ["health-checks", "probes"],
+    "prompt": "Expose a liveness endpoint at /healthz and a readiness endpoint at /ready that only runs checks tagged \"ready\".",
+    "code": "builder.Services.AddHealthChecks()\n    .AddCheck<DbHealthCheck>(\"db\", tags: [\"ready\"]);\n\nvar app = builder.Build();\napp.MapControllers();\napp.Run();",
+    "checks": [
+      { "pattern": "app\\.MapHealthChecks\\(\\s*\"/healthz\"", "mustMatch": true, "message": "Map the liveness endpoint at \"/healthz\"." },
+      { "pattern": "app\\.MapHealthChecks\\(\\s*\"/ready\"", "mustMatch": true, "message": "Map the readiness endpoint at \"/ready\"." },
+      { "pattern": "Predicate\\s*=\\s*\\(?\\s*\\w+\\s*\\)?\\s*=>\\s*\\w+\\.Tags\\.Contains\\(\\s*\"ready\"\\s*\\)", "mustMatch": true, "message": "Use Predicate = check => check.Tags.Contains(\"ready\") for /ready." }
+    ],
+    "explanation": "app.MapHealthChecks(\"/healthz\", new HealthCheckOptions { Predicate = _ => false }); app.MapHealthChecks(\"/ready\", new HealthCheckOptions { Predicate = check => check.Tags.Contains(\"ready\") }); Liveness stays independent of the database; readiness checks it.",
+    "codex": "st-ops",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks"
+  }
+]

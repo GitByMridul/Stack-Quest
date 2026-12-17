@@ -1,0 +1,167 @@
+<a [routerLink]="island() ? ['/island', island()] : ['/']" class="back">← Leave</a>
+<h1 class="play-title">{{ title() }}</h1>
+
+@if (run(); as r) {
+  @if (showCodex()) {
+    <!-- Codex: learn before you fight (games reinforce; they are weak at introducing new ideas) -->
+    @let page = codex()[codexIndex()];
+    <sq-lesson class="codex panel" aria-labelledby="codex-title" [page]="page" [number]="codexIndex() + 1" [total]="codex().length" (done)="codexIndex.set(codexIndex() + 1)">
+      <button class="btn ghost" (click)="codexIndex.set(codex().length)">Skip codex</button>
+    </sq-lesson>
+  } @else if (r.phase() === 'results') {
+    <section class="panel results" aria-live="polite">
+      @if (!r.results().length) {
+        <h2>{{ r.kind === 'review' ? 'Nothing is due right now' : 'No creatures here' }}</h2>
+        <p>{{ r.kind === 'review' ? 'Your memory cards are all fresh. Come back later, or clear new levels.' : 'This run has no questions yet.' }}</p>
+      } @else {
+        <h2>{{ r.kind === 'boss' ? 'Interview over' : 'Level complete' }}</h2>
+        @if (grade(); as g) { <p class="big-grade grade-{{ g }}">{{ g }}</p>
+          <p>{{ g === 'C' ? 'Grade B or better unlocks the next island. Your misses are now scheduled for review.' : 'Passed.' }}</p> }
+        <dl class="stats-grid">
+          <div><dt>Recall accuracy</dt><dd>{{ pct(r.accuracy()) }}%</dd></div>
+          <div><dt>Best combo</dt><dd>{{ r.maxCombo() }}</dd></div>
+          @if (r.kind !== 'boss') { <div><dt>Second chances won</dt><dd>{{ r.recovered() }}</dd></div> }
+          <div><dt>XP</dt><dd>+{{ r.xp() }}</dd></div>
+        </dl>
+        <ul class="result-list">
+          @for (res of r.results(); track $index) {
+            <li class="q-{{ res.grade.quality }}">
+              <span class="badge">{{ res.grade.quality === 'critical' ? 'CRIT' : res.grade.quality === 'hit' ? 'HIT' : 'MISS' }}</span>
+              {{ res.item.prompt }} @if (res.followUp) { <em>(follow-up)</em> } @if (res.retry) { <em>(second chance)</em> }
+              <small>next review: {{ RATINGS[res.rating - 1].label }}</small>
+            </li>
+          }
+        </ul>
+      }
+      <div class="actions">
+        @if (island()) { <a class="btn primary" [routerLink]="['/island', island()]">Back to the island</a> }
+        @else { <a class="btn primary" routerLink="/">Back to the Citadel</a> }
+        @if (r.results().length) { <button class="btn ghost" (click)="start()">Play again</button> }
+        <a class="btn ghost" routerLink="/mastery">Mastery map</a>
+      </div>
+    </section>
+  } @else if (item(); as it) {
+    <ol class="pips" aria-label="Run progress">
+      @for (p of pips(); track $index) { <li class="pip pip-{{ p.state }}" [class.retry]="p.retry" [attr.aria-label]="'Creature ' + ($index + 1) + ': ' + p.state"></li> }
+    </ol>
+    <div class="hud" role="status">
+      <span>Creature {{ r.index() + 1 }} / {{ r.queue().length }}</span>
+      <span class="combo" [class.hot]="r.combo() >= 3">Combo ×{{ r.combo() }}</span>
+      <span>◆ {{ store.profile().mana }} mana</span>
+      @if (r.deadline) { <span class="timer" [class.low]="timeLeft() < 60000">⏱ {{ fmt(timeLeft()) }}</span> }
+      @if (store.isDue(it.id)) { <span class="tag due">returning creature</span> }
+      @if (pips()[r.index()]?.retry) { <span class="tag retry">second chance</span> }
+    </div>
+
+    <section class="arena type-{{ it.type }}">
+      @if (settings.mode3d()) {
+        <sq-creature-view [kind]="r.kind === 'boss' ? 'boss' : it.type" [state]="creature()" [combo]="r.combo()" />
+      }
+      <p class="creature-name">{{ r.kind === 'boss' ? 'The Interviewer' : CREATURE[it.type] }}
+        <small>· {{ it.tags.join(', ') }} · difficulty {{ it.difficulty }}</small></p>
+    </section>
+
+    <section class="panel encounter type-{{ it.type }}" aria-live="polite">
+      <h2 class="prompt">{{ it.prompt }}</h2>
+
+      @if (r.phase() === 'encounter') {
+        @switch (it.type) {
+          @case ('bug') {
+            <ol class="code-lines" aria-label="Click the faulty line">
+              @for (line of codeLines(); track $index) {
+                <li><button [disabled]="bugCandidates() && !bugCandidates()!.includes($index + 1)" (click)="pickLine($index + 1)">
+                  <span class="ln">{{ $index + 1 }}</span><code>{{ line || ' ' }}</code></button></li>
+              }
+            </ol>
+          }
+          @case ('order') {
+            <ol class="order-list" cdkDropList (cdkDropListDropped)="drop($event)" aria-label="Drag or use the arrows to order the steps">
+              @for (s of order(); track s; let i = $index) {
+                <li cdkDrag>
+                  <span class="grip" aria-hidden="true">⠿</span><span class="step">{{ s }}</span>
+                  <button class="mini" (click)="move(i, -1)" [disabled]="i === 0" [attr.aria-label]="'Move up: ' + s">↑</button>
+                  <button class="mini" (click)="move(i, 1)" [disabled]="i === order().length - 1" [attr.aria-label]="'Move down: ' + s">↓</button>
+                </li>
+              }
+            </ol>
+            <button class="btn primary" (click)="submitOrder()">Cast order</button>
+          }
+          @case ('forge') {
+            <label class="sr" for="forge">Code editor</label>
+            <textarea id="forge" class="editor" spellcheck="false" rows="10" [value]="code()" (input)="code.set($any($event.target).value)" (keydown)="editorKey($event)"></textarea>
+            @if (forgeFailures().length) {
+              <ul class="failures">@for (f of forgeFailures(); track f) { <li>✗ {{ f }}</li> }</ul>
+            }
+            <div class="actions">
+              <button class="btn primary" (click)="runChecks()">Run checks</button>
+              <button class="btn ghost" (click)="giveUp()">Give up</button>
+            </div>
+          }
+          @default {
+            <!-- recall / mcq / explain: free recall FIRST, options only after an attempt or a paid hint -->
+            @if (it.type === 'mcq' && optionsShown()) {
+              @if (recallTried()) { <p class="note">Not quite from memory. Choose an option (a correct pick counts as a normal hit).</p> }
+              <div class="options">
+                @for (o of it.options; track $index) { <button class="btn option" (click)="pick($index)">{{ o }}</button> }
+              </div>
+            } @else {
+              <form (submit)="$event.preventDefault(); submitText()">
+                @if (it.type === 'explain') {
+                  <label class="sr" for="ans">Your explanation</label>
+                  <textarea id="ans" rows="5" placeholder="Explain it as you would to an interviewer…" [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
+                } @else {
+                  <label class="sr" for="ans">Your answer</label>
+                  <input id="ans" autocomplete="off" placeholder="Type your answer from memory…" [value]="text()" (input)="text.set($any($event.target).value)" autofocus>
+                }
+                <div class="actions">
+                  <button class="btn primary" type="submit" [disabled]="!text().trim()">Cast</button>
+                  @if (it.type === 'explain' && speech) {
+                    <button class="btn ghost" type="button" (click)="toggleVoice()" [attr.aria-pressed]="listening()">{{ listening() ? '■ Stop' : '🎙 Speak' }}</button>
+                  }
+                </div>
+              </form>
+            }
+          }
+        }
+        <div class="hint-row">
+          @if (!r.hintUsed() && !(it.type === 'mcq' && optionsShown())) {
+            <button class="btn ghost small" (click)="hint()" [disabled]="store.profile().mana <= 0">Hint (−1 ◆)</button>
+          }
+          @if (hintText()) { <p class="hint">{{ hintText() }}</p> }
+        </div>
+      } @else {
+        <!-- feedback -->
+        @let res = r.last()!;
+        <div class="feedback q-{{ res.grade.quality }}">
+          <p class="verdict">{{ res.grade.quality === 'critical' ? 'Critical hit! Pure recall.' : res.grade.quality === 'hit' ? 'Hit!' : 'The creature shields itself.' }}
+            <span class="xp-pop" aria-hidden="true">+{{ xpGain() }} XP</span></p>
+          @if (res.grade.quality === 'miss') {
+            @if (answer()) { <div class="answer"><p class="eyebrow">The answer</p><pre>{{ answer() }}</pre></div> }
+            <p class="note">{{ r.kind === 'boss' ? 'Follow-up questions on this topic come next.' : res.retry ? 'It is now scheduled for review in a few minutes, so you will see it again soon.' : 'Read the explanation, then this creature returns at the end of the level for a second chance.' }}</p>
+          }
+          @if (res.grade.matched.length) { <p>Key ideas you hit: <strong>{{ res.grade.matched.join(' · ') }}</strong></p> }
+          @if (res.grade.quality === 'miss' && res.grade.missing.length) { <p>Missing: {{ res.grade.missing.join(' · ') }}</p> }
+          @for (f of res.grade.feedback; track f) { <p>{{ f }}</p> }
+          <p class="explanation">{{ it.explanation }}</p>
+          @if (res.grade.quality === 'miss') {
+            @if (codexById(it.codex); as c) {
+              <details class="refresher" open><summary>Quick refresher: {{ c.title }}</summary>
+                @for (para of c.body.split('\n\n'); track $index) { <p>{{ para }}</p> }
+                @if (c.code) { <pre><code>{{ c.code }}</code></pre> }
+              </details>
+            }
+          }
+          <p class="src"><a [href]="it.source" target="_blank" rel="noopener">Official docs ↗</a>
+            @if (codexById(it.codex); as c) { · <a routerLink="/library" [fragment]="c.id">Codex: {{ c.title }}</a> }</p>
+        </div>
+        <fieldset class="rating">
+          <legend>How well did you know it? (suggested: {{ RATINGS[res.rating - 1].label }})</legend>
+          @for (x of RATINGS; track x.r) {
+            <button class="btn small" [class.on]="res.rating === x.r" [attr.aria-pressed]="res.rating === x.r" (click)="rate(x.r)">{{ x.label }}</button>
+          }
+        </fieldset>
+        <button class="btn primary" (click)="next()" autofocus>{{ r.index() + 1 < r.queue().length ? 'Next creature →' : 'See results' }}</button>
+      }
+    </section>
+  }
+}

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="StackQuest.Api.Tests/StackQuest.Api.Tests.csproj" />
+  <Project Path="StackQuest.Api/StackQuest.Api.csproj" />
+</Solution>

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "rx-streams",
+    "title": "The Headwaters: Observables and Subjects",
+    "body": "An Observable is a lazy push collection: nothing happens until someone subscribes, and each subscription runs the producer again (cold). An Observer receives three kinds of notifications: next (a value), error (the stream fails and stops) and complete (the stream ends). Unsubscribing runs the teardown logic, which is how Observables support cancellation, something Promises do not.\n\nA Subject is both an Observable and an Observer, and it multicasts to all its subscribers. A plain Subject only delivers values emitted after you subscribe. BehaviorSubject needs an initial value and gives new subscribers the current value; ReplaySubject(n) buffers the last n values and replays them.\n\nOperators like map and filter are pure functions you chain with pipe(); each returns a new Observable and leaves the source untouched.",
+    "code": "const status$ = new BehaviorSubject<'idle' | 'busy'>('idle');\n\nstatus$.subscribe(s => console.log('A', s)); // A idle\nstatus$.next('busy');                         // A busy\nstatus$.subscribe(s => console.log('B', s)); // B busy (current value)\n\nof(1, 2, 3).pipe(map(x => x * 10), filter(x => x > 10)); // 20, 30",
+    "source": "https://rxjs.dev/guide/observable"
+  },
+  {
+    "id": "rx-flattening",
+    "title": "The Rapids: flattening and errors",
+    "body": "Higher-order mapping operators map each outer value to an inner Observable and flatten the result. switchMap cancels the previous inner Observable when a new value arrives (typeahead search). mergeMap runs inner Observables concurrently. concatMap queues them and runs one at a time, keeping order (saving edits). exhaustMap ignores new outer values while an inner one is still running (login button).\n\nAn error terminates a stream. catchError lets you return a replacement Observable (of([]), EMPTY) or rethrow with throwError. If catchError sits on the outer stream, the outer stream is replaced and completes, so later values are never processed: put it inside the switchMap on the inner Observable instead.\n\nretry(n) resubscribes to the source after an error, up to n times; retry({ count, delay }) adds a delay between attempts.",
+    "code": "results$ = this.query$.pipe(\n  debounceTime(300),\n  distinctUntilChanged(),\n  switchMap(q => this.api.search(q).pipe(\n    retry(2),\n    catchError(() => of([]))\n  ))\n);",
+    "source": "https://rxjs.dev/api/operators/switchMap"
+  },
+  {
+    "id": "rx-angular",
+    "title": "The Delta: RxJS in Angular",
+    "body": "HttpClient returns cold Observables: no request is sent until you subscribe, and each subscription sends a new request. Register it with provideHttpClient(withInterceptors([...])). Functional interceptors are plain functions (HttpInterceptorFn) that receive the request and next; requests are immutable, so you change them with req.clone({ setHeaders: ... }). Interceptors run in the order they are provided, and the response flows back in reverse.\n\ntoSignal (from @angular/core/rxjs-interop) subscribes immediately and exposes the latest value as a signal; without initialValue its type includes undefined. toObservable goes the other way. Both need an injection context, and toSignal unsubscribes when that context is destroyed.\n\nManual subscriptions that outlive a component leak memory and keep doing work. Prefer the async pipe or toSignal, or end manual subscriptions with takeUntilDestroyed(), which uses DestroyRef.",
+    "code": "export const authInterceptor: HttpInterceptorFn = (req, next) => {\n  const token = inject(AuthStore).token();\n  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));\n};\n\nexport class Users {\n  readonly users = toSignal(inject(HttpClient).get<User[]>('/api/users'), { initialValue: [] });\n}",
+    "source": "https://angular.dev/ecosystem/rxjs-interop"
+  }
+]

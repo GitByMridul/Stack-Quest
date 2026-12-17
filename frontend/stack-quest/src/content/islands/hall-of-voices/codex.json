@@ -1,0 +1,23 @@
+[
+  {
+    "id": "hv-star",
+    "title": "The STAR Chant",
+    "body": "Behavioural questions ('Tell me about a time when...') test how you actually worked, so answer with a real story in STAR shape. Situation: one or two sentences of context (project, team, stakes). Task: what you were responsible for or the goal you owned. Action: what you did, step by step, in the first person. Result: the outcome, ideally with a number (load time, error rate, hours saved), plus what you learned.\n\nSpend most of the time on Action; that is where the interviewer sees your skills. Say 'I' for your own contribution and 'we' only for the team context. Keep the whole answer to roughly two minutes, and stop when you reach the result: the interviewer will ask follow-ups.\n\nPrepare five to seven stories in advance (a hard bug, a migration, a conflict, a failure, a success you are proud of) and reuse them for different questions. Each story should end with a measurable impact and a lesson.",
+    "code": "Situation: Our Angular checkout page took 4 s to become interactive.\nTask: I owned the front-end performance goal for the quarter.\nAction: I profiled with Angular DevTools, lazy-loaded the payment module\n        and moved heavy filtering into a computed signal.\nResult: Largest Contentful Paint dropped from 4.1 s to 1.6 s and\n        checkout drop-offs fell 12%. Lesson: measure before optimising.",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-stories",
+    "title": "Tales of Bugs and Migrations",
+    "body": "A 'hardest bug' story shows your debugging method, not just the fix. Describe the symptom and its impact, how you reproduced it, how you narrowed it down (logs, breakpoints, Angular DevTools, bisecting commits), the root cause, the fix, and what you added so it cannot come back (a regression test, an alert, a lint rule).\n\nA migration story (for example upgrading Angular across major versions) shows planning and risk control. Mention that you read the Angular update guide for your exact from/to versions, started from a clean branch with passing tests, ran ng update @angular/core @angular/cli one major version at a time so its automatic migrations could rewrite code, fixed the remaining breaking changes, and verified with tests and staged rollout.\n\nIn both stories, end with numbers and a lesson: build time, bundle size, number of files migrated automatically, incidents avoided, and what you would do differently next time.",
+    "code": "# one major version at a time, from a clean git tree\nng update @angular/core@20 @angular/cli@20\nnpm test\nng update @angular/core@21 @angular/cli@21\nnpm test",
+    "source": "https://angular.dev/update-guide"
+  },
+  {
+    "id": "hv-people",
+    "title": "Voices of the Team: conflict, feedback and motivation",
+    "body": "Conflict questions check whether you can disagree without damaging the relationship. A strong story shows that you listened to understand the other view, moved the discussion to evidence (data, a prototype, a benchmark), agreed on a decision (even if it was not yours) and kept working well together. Never blame or mock a colleague.\n\nFeedback questions check whether you can learn. Describe specific feedback you received (for example in a code review), how you responded without defensiveness, what you changed, and the result since then. When giving feedback, be specific, timely and about the work, not the person.\n\n'Why this role?' connects three things: what the company or product does and why it matters to you, how the role and stack (for example Angular and .NET) match your experience, and what you want to learn or contribute next. Avoid answers about salary or simply needing a job.",
+    "code": "Why this role:\n1. Product: you build tools that X; I care about Y because ...\n2. Fit: I have shipped Angular + ASP.NET Core apps (signals, minimal APIs).\n3. Growth: I want to own features end to end and learn Z here.",
+    "source": "https://learn.microsoft.com/en-us/devops/plan/what-is-agile"
+  }
+]

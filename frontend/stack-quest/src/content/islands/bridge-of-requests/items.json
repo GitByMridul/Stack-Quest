@@ -1,0 +1,720 @@
+[
+  {
+    "id": "br-001",
+    "island": "bridge-of-requests",
+    "level": 1,
+    "type": "recall",
+    "difficulty": 2,
+    "tags": [
+      "http",
+      "idempotency"
+    ],
+    "prompt": "Name the two common HTTP methods that are idempotent but NOT safe.",
+    "accept": [
+      "PUT",
+      "DELETE"
+    ],
+    "minKeywords": 2,
+    "explanation": "PUT and DELETE change server state (not safe), but repeating them leaves the same final state (idempotent). GET, HEAD and OPTIONS are both safe and idempotent; POST is neither.",
+    "followUps": [
+      "br-004"
+    ],
+    "codex": "br-http",
+    "source": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+  },
+  {
+    "id": "br-002",
+    "island": "bridge-of-requests",
+    "level": 1,
+    "type": "mcq",
+    "difficulty": 1,
+    "tags": [
+      "http",
+      "status-codes",
+      "rest"
+    ],
+    "prompt": "A POST /orders successfully creates a new order. Which response fits REST conventions best?",
+    "accept": [
+      "201|created",
+      "Location"
+    ],
+    "options": [
+      "200 OK with an empty body",
+      "201 Created with a Location header",
+      "204 No Content",
+      "302 Found redirecting to /orders"
+    ],
+    "answer": 1,
+    "explanation": "201 Created signals a new resource, and the Location header points to its URL (for example /orders/42). In ASP.NET Core use CreatedAtAction or TypedResults.Created.",
+    "codex": "br-http",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201"
+  },
+  {
+    "id": "br-003",
+    "island": "bridge-of-requests",
+    "level": 1,
+    "type": "recall",
+    "difficulty": 1,
+    "tags": [
+      "http",
+      "status-codes",
+      "auth"
+    ],
+    "prompt": "The user is logged in, but their role does not allow this action. Which status code should the API return?",
+    "accept": [
+      "403|forbidden"
+    ],
+    "explanation": "403 Forbidden: the server knows who you are but you lack permission. 401 Unauthorized means you are not authenticated (missing or invalid credentials).",
+    "followUps": [
+      "br-007"
+    ],
+    "codex": "br-http",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403"
+  },
+  {
+    "id": "br-004",
+    "island": "bridge-of-requests",
+    "level": 1,
+    "type": "mcq",
+    "difficulty": 2,
+    "tags": [
+      "http",
+      "idempotency"
+    ],
+    "prompt": "Is POST idempotent?",
+    "accept": [
+      "not idempotent|non idempotent|no",
+      "duplicate|twice|two|again|multiple"
+    ],
+    "options": [
+      "Yes, every HTTP method is idempotent",
+      "Yes, as long as the body is the same",
+      "No: sending it twice may create two resources",
+      "Only over HTTPS"
+    ],
+    "answer": 2,
+    "explanation": "POST is neither safe nor idempotent: two identical POSTs can create two orders. That is why clients must not blindly retry POST (or the API must support an idempotency key).",
+    "codex": "br-http",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST",
+    "minKeywords": 2
+  },
+  {
+    "id": "br-005",
+    "island": "bridge-of-requests",
+    "level": 1,
+    "type": "recall",
+    "difficulty": 1,
+    "tags": [
+      "cors",
+      "preflight"
+    ],
+    "prompt": "Which HTTP method does the browser use for a CORS preflight request?",
+    "accept": [
+      "OPTIONS"
+    ],
+    "explanation": "The preflight is an OPTIONS request carrying Origin, Access-Control-Request-Method and Access-Control-Request-Headers. The real request is only sent if the response allows it.",
+    "codex": "br-security",
+    "source": "https://developer.mozilla.org/en-US/docs/Glossary/Preflight_request"
+  },
+  {
+    "id": "br-006",
+    "island": "bridge-of-requests",
+    "level": 1,
+    "type": "order",
+    "difficulty": 2,
+    "tags": [
+      "jwt",
+      "auth"
+    ],
+    "prompt": "Put a typical bearer-token (JWT) flow for an SPA calling an API in order.",
+    "steps": [
+      "The user signs in at the identity provider",
+      "The identity provider issues a signed access token (JWT)",
+      "The SPA sends the token in the Authorization: Bearer header",
+      "The API validates signature, issuer, audience and expiry",
+      "Authorization policies check the user's claims or roles"
+    ],
+    "explanation": "Authentication happens first (identity provider issues the token, the API validates it), then authorization decides what that identity may do.",
+    "codex": "br-security",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication"
+  },
+  {
+    "id": "br-007",
+    "island": "bridge-of-requests",
+    "level": 1,
+    "type": "explain",
+    "difficulty": 2,
+    "tags": [
+      "auth",
+      "authn",
+      "authz"
+    ],
+    "prompt": "Explain the difference between authentication and authorization, including the status codes for each failure.",
+    "accept": [
+      "authentication|who you are|identity",
+      "authorization|allowed|permission",
+      "401",
+      "403"
+    ],
+    "minKeywords": 3,
+    "explanation": "Authentication establishes who the user is (failure: 401 Unauthorized). Authorization decides what an authenticated user may do (failure: 403 Forbidden). In ASP.NET Core UseAuthentication runs before UseAuthorization.",
+    "codex": "br-security",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/introduction"
+  },
+  {
+    "id": "br-008",
+    "island": "bridge-of-requests",
+    "level": 1,
+    "type": "mcq",
+    "difficulty": 2,
+    "tags": [
+      "jwt",
+      "security"
+    ],
+    "prompt": "Is the payload of a standard signed JWT encrypted?",
+    "accept": [
+      "encoded|base64",
+      "signed|signature"
+    ],
+    "options": [
+      "Yes, with AES by default",
+      "No: it is base64url-encoded and signed, so anyone can read it",
+      "Yes, with the server's private key",
+      "Only the 'sub' claim is encrypted"
+    ],
+    "answer": 1,
+    "explanation": "A signed JWT (JWS) is header.payload.signature. The signature proves integrity, but the payload is only base64url-encoded: never put secrets in it.",
+    "codex": "br-security",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication"
+  },
+  {
+    "id": "br-009",
+    "island": "bridge-of-requests",
+    "level": 1,
+    "type": "recall",
+    "difficulty": 1,
+    "tags": [
+      "validation",
+      "problem-details"
+    ],
+    "prompt": "With [ApiController], what status code does ASP.NET Core return automatically when model validation fails?",
+    "accept": [
+      "400|bad request"
+    ],
+    "explanation": "[ApiController] checks ModelState and returns 400 Bad Request with a ValidationProblemDetails body that lists the errors per field.",
+    "codex": "br-contracts",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/web-api/"
+  },
+  {
+    "id": "br-010",
+    "island": "bridge-of-requests",
+    "level": 2,
+    "type": "bug",
+    "difficulty": 2,
+    "tags": [
+      "cors",
+      "aspnet-core"
+    ],
+    "prompt": "The SPA at https://app.example.com still gets CORS errors. Click the faulty line.",
+    "code": "builder.Services.AddCors(options =>\n{\n    options.AddPolicy(\"spa\", policy =>\n        policy.WithOrigins(\"https://app.example.com/\")\n              .AllowAnyHeader()\n              .AllowAnyMethod());\n});",
+    "bugLine": 4,
+    "explanation": "The origin has a trailing slash. Browsers send Origin: https://app.example.com (no slash), so the comparison fails. The docs say the URL must not contain a trailing slash.",
+    "codex": "br-security",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/security/cors"
+  },
+  {
+    "id": "br-011",
+    "island": "bridge-of-requests",
+    "level": 2,
+    "type": "bug",
+    "difficulty": 2,
+    "tags": [
+      "rest",
+      "status-codes",
+      "aspnet-core"
+    ],
+    "prompt": "This create endpoint works but breaks the REST contract. Click the line to change.",
+    "code": "[HttpPost]\npublic async Task<ActionResult<Order>> Create(OrderDto dto)\n{\n    var order = await _orders.AddAsync(dto);\n    return Ok(order);\n}",
+    "bugLine": 5,
+    "explanation": "A create should return 201 Created with a Location header: return CreatedAtAction(nameof(GetById), new { id = order.Id }, order);",
+    "followUps": [
+      "br-f02"
+    ],
+    "codex": "br-http",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/web-api/action-return-types"
+  },
+  {
+    "id": "br-012",
+    "island": "bridge-of-requests",
+    "level": 2,
+    "type": "mcq",
+    "difficulty": 3,
+    "tags": [
+      "cors",
+      "preflight"
+    ],
+    "prompt": "Which cross-origin request triggers a CORS preflight?",
+    "accept": [
+      "application/json|content-type|json",
+      "custom header|non-simple|not simple"
+    ],
+    "options": [
+      "GET with no custom headers",
+      "POST with Content-Type: application/json",
+      "POST of a plain HTML form (application/x-www-form-urlencoded)",
+      "HEAD with no custom headers"
+    ],
+    "answer": 1,
+    "explanation": "Only 'simple' requests skip the preflight: GET/HEAD/POST with CORS-safelisted headers and a Content-Type of text/plain, multipart/form-data or application/x-www-form-urlencoded. application/json is not safelisted.",
+    "codex": "br-security",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+  },
+  {
+    "id": "br-013",
+    "island": "bridge-of-requests",
+    "level": 2,
+    "type": "recall",
+    "difficulty": 1,
+    "tags": [
+      "jwt",
+      "http"
+    ],
+    "prompt": "Which request header and scheme does an SPA use to send an access token to an API?",
+    "accept": [
+      "Authorization",
+      "Bearer"
+    ],
+    "minKeywords": 2,
+    "explanation": "Authorization: Bearer <token>. In Angular an HTTP interceptor usually adds it; AddJwtBearer reads it on the server.",
+    "codex": "br-security",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Authorization"
+  },
+  {
+    "id": "br-014",
+    "island": "bridge-of-requests",
+    "level": 2,
+    "type": "explain",
+    "difficulty": 2,
+    "tags": [
+      "http",
+      "rest",
+      "idempotency"
+    ],
+    "prompt": "Explain the difference between PUT and PATCH.",
+    "accept": [
+      "replace|whole|entire|full",
+      "partial|part|some fields",
+      "idempotent"
+    ],
+    "minKeywords": 2,
+    "explanation": "PUT replaces the whole resource with the request body and is idempotent. PATCH applies a partial modification (for example a JSON Patch document) and is not guaranteed to be idempotent.",
+    "codex": "br-http",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH"
+  },
+  {
+    "id": "br-015",
+    "island": "bridge-of-requests",
+    "level": 2,
+    "type": "order",
+    "difficulty": 3,
+    "tags": [
+      "aspnet-core",
+      "middleware",
+      "cors",
+      "auth"
+    ],
+    "prompt": "Put these ASP.NET Core middleware calls in the recommended order.",
+    "steps": [
+      "app.UseExceptionHandler()",
+      "app.UseHttpsRedirection()",
+      "app.UseCors(\"spa\")",
+      "app.UseAuthentication()",
+      "app.UseAuthorization()",
+      "app.MapControllers()"
+    ],
+    "explanation": "Exception handling wraps everything, CORS must run before auth so preflights get their headers, authentication must establish the user before authorization checks it, and endpoints come last.",
+    "codex": "br-security",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/"
+  },
+  {
+    "id": "br-016",
+    "island": "bridge-of-requests",
+    "level": 2,
+    "type": "recall",
+    "difficulty": 2,
+    "tags": [
+      "problem-details",
+      "errors"
+    ],
+    "prompt": "What is the media type (Content-Type) of a Problem Details error response?",
+    "accept": [
+      "application/problem+json|problem+json|problem json"
+    ],
+    "explanation": "application/problem+json (RFC 9457). ASP.NET Core writes it via IProblemDetailsService after AddProblemDetails().",
+    "codex": "br-contracts",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling-api"
+  },
+  {
+    "id": "br-017",
+    "island": "bridge-of-requests",
+    "level": 2,
+    "type": "order",
+    "difficulty": 2,
+    "tags": [
+      "signalr",
+      "real-time"
+    ],
+    "prompt": "SignalR negotiates a transport. Put the transports in the order SignalR tries them.",
+    "steps": [
+      "WebSockets",
+      "Server-Sent Events",
+      "Long Polling"
+    ],
+    "explanation": "SignalR picks the best transport the server and client both support, falling back from WebSockets to Server-Sent Events to Long Polling.",
+    "codex": "br-contracts",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/signalr/introduction"
+  },
+  {
+    "id": "br-018",
+    "island": "bridge-of-requests",
+    "level": 2,
+    "type": "mcq",
+    "difficulty": 3,
+    "tags": [
+      "http",
+      "concurrency",
+      "etag"
+    ],
+    "prompt": "A client sends PUT /orders/7 with If-Match: \"v3\", but the order is now at version \"v4\". What should the server return?",
+    "accept": [
+      "412|precondition failed"
+    ],
+    "options": [
+      "200 OK and overwrite",
+      "304 Not Modified",
+      "412 Precondition Failed",
+      "404 Not Found"
+    ],
+    "answer": 2,
+    "explanation": "If-Match makes the PUT conditional. When the ETag no longer matches, the server returns 412 Precondition Failed, which prevents lost updates (optimistic concurrency).",
+    "codex": "br-http",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/412"
+  },
+  {
+    "id": "br-019",
+    "island": "bridge-of-requests",
+    "level": 3,
+    "type": "explain",
+    "difficulty": 3,
+    "tags": [
+      "cors",
+      "security"
+    ],
+    "prompt": "An interviewer says: 'We enabled CORS, so our API is secure from other sites.' Explain what CORS really does.",
+    "accept": [
+      "browser",
+      "origin",
+      "preflight|OPTIONS",
+      "Access-Control-Allow-Origin|allow origin|header",
+      "not security|authentication|authorization|curl"
+    ],
+    "minKeywords": 3,
+    "explanation": "CORS is a browser mechanism that relaxes the same-origin policy: the server lists allowed origins via Access-Control-* headers, and the browser (sometimes after an OPTIONS preflight) decides whether page script may read the response. Non-browser clients like curl ignore it, so you still need authentication and authorization.",
+    "codex": "br-security",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+  },
+  {
+    "id": "br-020",
+    "island": "bridge-of-requests",
+    "level": 3,
+    "type": "explain",
+    "difficulty": 4,
+    "tags": [
+      "jwt",
+      "refresh-token",
+      "security"
+    ],
+    "prompt": "Explain why access tokens are short-lived and how refresh tokens fit in.",
+    "accept": [
+      "short|expire|expiry|minutes",
+      "refresh",
+      "rotate|rotation|revoke|revocation",
+      "stolen|leak|compromise",
+      "httponly|cookie|secure storage"
+    ],
+    "minKeywords": 3,
+    "explanation": "A JWT is usually validated without a database lookup, so it cannot easily be revoked; a short lifetime limits the damage if it is stolen. A longer-lived refresh token (stored securely, for example in an HttpOnly cookie) gets new access tokens; rotating it on each use and revoking it on logout limits replay.",
+    "codex": "br-security",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication"
+  },
+  {
+    "id": "br-021",
+    "island": "bridge-of-requests",
+    "level": 3,
+    "type": "bug",
+    "difficulty": 3,
+    "tags": [
+      "jwt",
+      "security",
+      "aspnet-core"
+    ],
+    "prompt": "This JWT setup has a security hole. Click the faulty line.",
+    "code": "builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)\n    .AddJwtBearer(o =>\n    {\n        o.Authority = \"https://login.example.com/\";\n        o.Audience = \"orders-api\";\n        o.TokenValidationParameters = new TokenValidationParameters\n        {\n            ValidateLifetime = false,\n        };\n    });",
+    "bugLine": 8,
+    "explanation": "ValidateLifetime = false accepts expired tokens forever, so a leaked token never stops working. Keep lifetime validation on (the default).",
+    "codex": "br-security",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication"
+  },
+  {
+    "id": "br-022",
+    "island": "bridge-of-requests",
+    "level": 3,
+    "type": "mcq",
+    "difficulty": 3,
+    "tags": [
+      "versioning",
+      "api-design"
+    ],
+    "prompt": "Which change to a public API is breaking and needs a new API version?",
+    "accept": [
+      "rename|renaming|remove|breaking"
+    ],
+    "options": [
+      "Adding an optional field to a response",
+      "Adding a new endpoint",
+      "Renaming a field in the response body",
+      "Accepting a new optional query parameter"
+    ],
+    "answer": 2,
+    "explanation": "Existing clients read the old field name, so renaming (or removing) it breaks them. Additive, optional changes are backward compatible.",
+    "codex": "br-contracts",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+  },
+  {
+    "id": "br-023",
+    "island": "bridge-of-requests",
+    "level": 3,
+    "type": "recall",
+    "difficulty": 3,
+    "tags": [
+      "signalr",
+      "scaling"
+    ],
+    "prompt": "Your SignalR app runs on three servers and some clients miss broadcasts. What do you add so messages reach clients on every server?",
+    "accept": [
+      "backplane|Redis|Azure SignalR"
+    ],
+    "explanation": "Each server only knows its own connections. A Redis backplane or Azure SignalR Service forwards messages to all servers. Without Azure SignalR Service you also need sticky sessions for non-WebSocket transports.",
+    "codex": "br-contracts",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/signalr/scale"
+  },
+  {
+    "id": "br-024",
+    "island": "bridge-of-requests",
+    "level": 3,
+    "type": "order",
+    "difficulty": 3,
+    "tags": [
+      "cors",
+      "preflight"
+    ],
+    "prompt": "Put the steps of a preflighted cross-origin PUT in order.",
+    "steps": [
+      "Script calls fetch() with method PUT to another origin",
+      "Browser sends OPTIONS with Origin and Access-Control-Request-Method: PUT",
+      "Server answers with Access-Control-Allow-Origin and Access-Control-Allow-Methods",
+      "Browser sends the actual PUT request",
+      "Browser lets script read the response because the origin is allowed"
+    ],
+    "explanation": "The preflight asks permission first. Only if the server's Access-Control-* headers allow the origin and method does the browser send the real request and expose its response.",
+    "codex": "br-security",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+  },
+  {
+    "id": "br-025",
+    "island": "bridge-of-requests",
+    "level": 3,
+    "type": "mcq",
+    "difficulty": 4,
+    "tags": [
+      "idempotency",
+      "api-design",
+      "retries"
+    ],
+    "prompt": "A mobile client times out on POST /payments and retries. How do you stop double charges?",
+    "accept": [
+      "idempotency key|idempotency|unique key|request id",
+      "dedup|store|same result|ignore"
+    ],
+    "options": [
+      "Change the endpoint to GET",
+      "The client sends an idempotency key; the server stores it and returns the first result for repeats",
+      "Return 202 Accepted instead of 201",
+      "Disable retries in the HTTP client"
+    ],
+    "answer": 1,
+    "explanation": "POST is not idempotent, so make the operation idempotent yourself: a client-generated key per logical payment lets the server detect the retry and return the original result instead of charging again.",
+    "codex": "br-http",
+    "source": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+  },
+  {
+    "id": "br-026",
+    "island": "bridge-of-requests",
+    "level": 3,
+    "type": "explain",
+    "difficulty": 3,
+    "tags": [
+      "problem-details",
+      "errors",
+      "validation"
+    ],
+    "prompt": "Describe a good error contract for an ASP.NET Core API that an Angular client consumes.",
+    "accept": [
+      "problem details|ProblemDetails|problem+json",
+      "type",
+      "title",
+      "status",
+      "detail",
+      "errors|validation|field",
+      "stack|leak|traceId|consistent"
+    ],
+    "minKeywords": 4,
+    "explanation": "Use RFC 9457 Problem Details everywhere (AddProblemDetails + UseExceptionHandler): type, title, status, detail, instance, plus an errors dictionary for validation (ValidationProblemDetails) and a traceId for support. Never leak stack traces in production. The client then has one shape to handle.",
+    "codex": "br-contracts",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling-api"
+  },
+  {
+    "id": "br-f01",
+    "island": "bridge-of-requests",
+    "level": 4,
+    "type": "forge",
+    "difficulty": 3,
+    "tags": [
+      "cors",
+      "aspnet-core"
+    ],
+    "prompt": "This policy throws at runtime because AllowAnyOrigin cannot be combined with AllowCredentials. Allow only https://app.example.com and keep credentials.",
+    "code": "builder.Services.AddCors(o => o.AddPolicy(\"spa\", p => p\n    .AllowAnyOrigin()\n    .AllowAnyHeader()\n    .AllowAnyMethod()\n    .AllowCredentials()));",
+    "checks": [
+      {
+        "pattern": "\\.WithOrigins\\(\\s*\"https://app\\.example\\.com\"\\s*\\)",
+        "mustMatch": true,
+        "message": "Use .WithOrigins(\"https://app.example.com\") (no trailing slash)."
+      },
+      {
+        "pattern": "AllowAnyOrigin",
+        "mustMatch": false,
+        "message": "Remove AllowAnyOrigin()."
+      },
+      {
+        "pattern": "\\.AllowCredentials\\(\\s*\\)",
+        "mustMatch": true,
+        "message": "Keep .AllowCredentials()."
+      }
+    ],
+    "explanation": "With credentials the browser requires an explicit origin in Access-Control-Allow-Origin, never '*'. List the exact origins with WithOrigins.",
+    "codex": "br-security",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/security/cors"
+  },
+  {
+    "id": "br-f02",
+    "island": "bridge-of-requests",
+    "level": 4,
+    "type": "forge",
+    "difficulty": 2,
+    "tags": [
+      "rest",
+      "status-codes",
+      "aspnet-core"
+    ],
+    "prompt": "Return 201 Created with a Location header that points to the GetById action (route value id = order.Id).",
+    "code": "[HttpPost]\npublic async Task<ActionResult<Order>> Create(OrderDto dto)\n{\n    var order = await _orders.AddAsync(dto);\n    return Ok(order);\n}",
+    "checks": [
+      {
+        "pattern": "return\\s+CreatedAtAction\\(\\s*nameof\\(\\s*GetById\\s*\\)",
+        "mustMatch": true,
+        "message": "Return CreatedAtAction(nameof(GetById), ...)."
+      },
+      {
+        "pattern": "new\\s*\\{\\s*id\\s*=\\s*order\\.Id\\s*\\}",
+        "mustMatch": true,
+        "message": "Pass the route values new { id = order.Id }."
+      },
+      {
+        "pattern": "return\\s+Ok\\(",
+        "mustMatch": false,
+        "message": "Do not return Ok() for a create."
+      }
+    ],
+    "explanation": "return CreatedAtAction(nameof(GetById), new { id = order.Id }, order); produces 201 with Location: /orders/{id} and the order in the body.",
+    "codex": "br-http",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/web-api/action-return-types"
+  },
+  {
+    "id": "br-f03",
+    "island": "bridge-of-requests",
+    "level": 4,
+    "type": "forge",
+    "difficulty": 3,
+    "tags": [
+      "problem-details",
+      "errors",
+      "aspnet-core"
+    ],
+    "prompt": "Make every unhandled error return Problem Details instead of the developer exception page: register the Problem Details service and use the exception handler middleware.",
+    "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\n\nvar app = builder.Build();\napp.UseDeveloperExceptionPage();\napp.MapControllers();\napp.Run();",
+    "checks": [
+      {
+        "pattern": "builder\\.Services\\.AddProblemDetails\\(\\s*\\)",
+        "mustMatch": true,
+        "message": "Call builder.Services.AddProblemDetails()."
+      },
+      {
+        "pattern": "app\\.UseExceptionHandler\\(\\s*\\)",
+        "mustMatch": true,
+        "message": "Call app.UseExceptionHandler()."
+      },
+      {
+        "pattern": "UseDeveloperExceptionPage",
+        "mustMatch": false,
+        "message": "Remove UseDeveloperExceptionPage(); it exposes stack traces."
+      }
+    ],
+    "explanation": "AddProblemDetails registers IProblemDetailsService; UseExceptionHandler() (no arguments) then writes an application/problem+json 500 response without leaking the stack trace.",
+    "codex": "br-contracts",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling-api"
+  },
+  {
+    "id": "br-f04",
+    "island": "bridge-of-requests",
+    "level": 4,
+    "type": "forge",
+    "difficulty": 2,
+    "tags": [
+      "authz",
+      "minimal-api"
+    ],
+    "prompt": "Only users that satisfy the \"Admin\" authorization policy may delete orders. Protect this minimal API endpoint.",
+    "code": "app.MapDelete(\"/orders/{id:int}\", async (int id, OrderStore store) =>\n{\n    await store.DeleteAsync(id);\n    return Results.NoContent();\n});",
+    "checks": [
+      {
+        "pattern": "\\.RequireAuthorization\\(\\s*\"Admin\"\\s*\\)",
+        "mustMatch": true,
+        "message": "Chain .RequireAuthorization(\"Admin\") on the endpoint."
+      },
+      {
+        "pattern": "Results\\.NoContent\\(\\s*\\)",
+        "mustMatch": true,
+        "message": "Keep returning 204 No Content."
+      },
+      {
+        "pattern": "AllowAnonymous",
+        "mustMatch": false,
+        "message": "Do not allow anonymous access."
+      }
+    ],
+    "explanation": "app.MapDelete(...).RequireAuthorization(\"Admin\"); unauthenticated callers get 401, authenticated users without the policy get 403.",
+    "codex": "br-security",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/introduction"
+  }
+]

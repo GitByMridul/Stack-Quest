@@ -1,0 +1,23 @@
+[
+  {
+    "id": "dd-efcore",
+    "title": "The Cistern: DbContext, migrations and tracking",
+    "body": "A DbContext is a short-lived unit of work: it opens connections, runs queries and tracks the entities it loaded. AddDbContext registers it as scoped, so each HTTP request gets its own instance. It is not thread-safe: never share one across concurrent operations.\n\nMigrations keep the database schema in step with the model. Change the entity classes, run dotnet ef migrations add <Name>, review the generated code, then apply it with dotnet ef database update or, for production, an idempotent SQL script or migration bundle.\n\nBy default queries are tracked: EF keeps a snapshot of each entity, and SaveChanges detects what changed (Added, Modified, Deleted) and sends the matching INSERT, UPDATE or DELETE inside a transaction. AsNoTracking() skips the snapshot, which is faster and uses less memory for read-only queries, but changes to those entities are not saved.",
+    "code": "// read-only list: no tracking needed\nvar products = await db.Products.AsNoTracking()\n    .OrderBy(p => p.Name).ToListAsync();\n\n// update: tracked entity, change detected on SaveChanges\nvar user = await db.Users.FirstAsync(u => u.Id == id);\nuser.Name = name;\nawait db.SaveChangesAsync(); // UPDATE Users SET Name = @p0 WHERE Id = @p1",
+    "source": "https://learn.microsoft.com/en-us/ef/core/querying/tracking"
+  },
+  {
+    "id": "dd-queries",
+    "title": "The Aqueducts: querying efficiently",
+    "body": "IQueryable<T> holds an expression tree that EF translates to SQL, so Where, OrderBy and Select on it run in the database. Once the query is typed as IEnumerable<T> (or after AsEnumerable / ToList), the following operators run in memory, after all the rows have been loaded. Nothing runs until you enumerate: ToListAsync, FirstAsync, CountAsync or foreach.\n\nThe N+1 problem: one query loads a list, then one more query runs per item (often hidden in a loop or by lazy loading). Fix it with eager loading (Include / ThenInclude) or, better for reads, a projection with Select that fetches only the needed columns in a single query. Several collection Includes can cause a cartesian explosion; AsSplitQuery() loads them in separate queries.\n\nIn SQL, an INNER JOIN keeps only rows with a match on both sides, while a LEFT JOIN keeps every row of the left table. An index makes lookups, joins and sorting on its columns fast, at the cost of storage and slower writes.",
+    "code": "// one query, only the columns needed\nvar summaries = await db.Blogs\n    .Select(b => new BlogSummary(b.Name, b.Posts.Count()))\n    .ToListAsync();\n\n// eager loading related data\nvar orders = await db.Orders\n    .Include(o => o.Customer)\n    .Where(o => o.Total > 100)\n    .ToListAsync();",
+    "source": "https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying"
+  },
+  {
+    "id": "dd-consistency",
+    "title": "The Floodgates: transactions and concurrency",
+    "body": "SaveChanges wraps all the changes it sends in a transaction, so they are all applied or none are. When several SaveChanges calls (or raw SQL) must succeed or fail together, open an explicit transaction with Database.BeginTransactionAsync() and call CommitAsync(); disposing it without committing rolls back.\n\nOptimistic concurrency assumes conflicts are rare and takes no locks. A concurrency token ([Timestamp] on a byte[] property, which maps to rowversion on SQL Server, or [ConcurrencyCheck]) is added to the WHERE clause of UPDATE and DELETE. If another user changed the row, no row matches, and EF throws DbUpdateConcurrencyException; you then reload the current values and retry, merge or show the conflict. Pessimistic concurrency instead locks rows so others wait.\n\nAlways pass user input as parameters. FromSql($\"... {name}\") and ExecuteSql turn interpolated values into DbParameters; building SQL strings with FromSqlRaw and concatenation opens the door to SQL injection. ExecuteUpdate and ExecuteDelete run bulk changes as one SQL statement without loading entities.",
+    "code": "public class Product\n{\n    public int Id { get; set; }\n    public decimal Price { get; set; }\n    [Timestamp] public byte[] Version { get; set; } = null!;\n}\n\ntry { await db.SaveChangesAsync(); }\ncatch (DbUpdateConcurrencyException ex)\n{\n    // reload, then retry or ask the user\n}",
+    "source": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "dn-csharp",
+    "title": "The Anvil: C# fundamentals",
+    "body": "C# source is compiled to IL in an assembly; at run time the CLR loads it and the JIT compiles IL to native code. Types are either value types (struct, enum, int), which are copied on assignment, or reference types (class, string, arrays), where variables hold a reference to one shared object. string is a reference type but immutable: ToUpper() returns a new string.\n\nA record is a type with compiler-generated value-based equality, a readable ToString and non-destructive mutation: p with { Age = 31 } makes a shallow copy with one property changed. Positional records (record Money(decimal Amount, string Currency)) also generate init-only properties and Deconstruct.\n\nGenerics let one type or method work over many types safely. Constraints (where T : IComparable<T>, where T : class, where T : new()) tell the compiler what T can do, so you can call those members.",
+    "code": "public record Money(decimal Amount, string Currency);\n\nvar a = new Money(10m, \"EUR\");\nvar b = a with { Amount = 12m };\nConsole.WriteLine(a == new Money(10m, \"EUR\")); // True: value equality\n\npublic static T Max<T>(T a, T b) where T : IComparable<T>\n    => a.CompareTo(b) >= 0 ? a : b;",
+    "source": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record"
+  },
+  {
+    "id": "dn-async",
+    "title": "The Furnace: async/await and LINQ",
+    "body": "An async method runs synchronously until its first await of an incomplete Task. It then returns an incomplete Task to its caller and frees the thread; when the awaited work finishes, the rest of the method continues. Return Task or Task<T>; async void is only for event handlers, because callers cannot await it or catch its exceptions. Blocking on .Result or .Wait() wastes a thread and can deadlock: be async all the way. Use Task.WhenAll to await independent tasks concurrently.\n\nLINQ queries use deferred execution: Where and Select build a query that runs only when it is enumerated (foreach, ToList, Count, First). Each enumeration runs it again against the current data. Call ToList() or ToArray() to materialize the results once.",
+    "code": "public async Task<string> GetNameAsync(int id)\n{\n    var user = await _client.GetUserAsync(id);\n    return user.Name;\n}\n\nvar list = new List<int> { 1, 2, 3 };\nvar big = list.Where(x => x > 1); // nothing runs yet\nlist.Add(4);\nConsole.WriteLine(big.Count());    // 3",
+    "source": "https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/"
+  },
+  {
+    "id": "dn-aspnet",
+    "title": "The Assembly Line: DI and the pipeline",
+    "body": "ASP.NET Core's built-in container has three lifetimes. Singleton: one instance for the app. Scoped: one instance per scope, which in a web app means per HTTP request (DbContext is scoped). Transient: a new instance every time it is resolved. A service must not depend on one with a shorter lifetime: a singleton that takes a scoped DbContext captures it forever (a captive dependency). In Development, scope validation throws for this; if a singleton really needs scoped work, inject IServiceScopeFactory and create a scope.\n\nMiddleware forms a pipeline: each component can act before and after calling next, or short-circuit by not calling it. Order matters and follows the order of the Use calls: exception handling first, then HTTPS redirection, static files, routing, CORS, authentication, authorization, and finally the endpoints.\n\nMinimal APIs map handlers directly (app.MapGet(\"/todos/{id}\", ...)) with parameters bound from the route, query, body or DI. Controllers group actions in classes deriving from ControllerBase, with [ApiController] conventions. Both are fully supported; minimal APIs need less ceremony.",
+    "code": "builder.Services.AddDbContext<AppDb>();          // scoped\nbuilder.Services.AddSingleton<IClock, SystemClock>();\nbuilder.Services.AddTransient<IEmailSender, SmtpSender>();\n\nvar app = builder.Build();\napp.UseExceptionHandler(\"/error\");\napp.UseHttpsRedirection();\napp.UseAuthentication();\napp.UseAuthorization();\napp.MapGet(\"/todos/{id}\", async (int id, AppDb db) =>\n    await db.Todos.FindAsync(id) is { } t ? Results.Ok(t) : Results.NotFound());\napp.Run();",
+    "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection"
+  }
+]

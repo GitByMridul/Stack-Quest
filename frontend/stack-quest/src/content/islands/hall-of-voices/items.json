@@ -1,0 +1,751 @@
+[
+  {
+    "id": "hv-001",
+    "island": "hall-of-voices",
+    "level": 1,
+    "type": "order",
+    "difficulty": 1,
+    "tags": [
+      "star",
+      "structure"
+    ],
+    "prompt": "Put the parts of a STAR answer in order.",
+    "steps": [
+      "Situation",
+      "Task",
+      "Action",
+      "Result"
+    ],
+    "explanation": "Situation (context), Task (your responsibility), Action (what you did), Result (measurable outcome and lesson).",
+    "followUps": [
+      "hv-002"
+    ],
+    "codex": "hv-star",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-002",
+    "island": "hall-of-voices",
+    "level": 1,
+    "type": "recall",
+    "difficulty": 1,
+    "tags": [
+      "star",
+      "result"
+    ],
+    "prompt": "What does the R in STAR stand for, and what should it contain to be convincing?",
+    "accept": [
+      "result|outcome",
+      "metric|number|impact|measurable|percent"
+    ],
+    "minKeywords": 2,
+    "explanation": "Result: the outcome of your actions, ideally measurable (time saved, errors reduced, users affected), plus a short lesson.",
+    "codex": "hv-star",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-003",
+    "island": "hall-of-voices",
+    "level": 1,
+    "type": "mcq",
+    "difficulty": 1,
+    "tags": [
+      "star",
+      "action"
+    ],
+    "prompt": "Which part of a STAR answer should take the most time?",
+    "accept": [
+      "action"
+    ],
+    "options": [
+      "Situation",
+      "Task",
+      "Action",
+      "Result"
+    ],
+    "answer": 2,
+    "explanation": "Action is where the interviewer sees your skills and decisions. Keep Situation and Task short.",
+    "codex": "hv-star",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-004",
+    "island": "hall-of-voices",
+    "level": 1,
+    "type": "mcq",
+    "difficulty": 2,
+    "tags": [
+      "star",
+      "ownership"
+    ],
+    "prompt": "You are describing a team project. How should you use 'I' and 'we'?",
+    "accept": [
+      "own|personal|individual|myself",
+      "team|context"
+    ],
+    "options": [
+      "Only 'we', to sound humble",
+      "'I' for what you personally did, 'we' only for team context",
+      "Only 'I', even for other people's work",
+      "Avoid pronouns entirely"
+    ],
+    "answer": 1,
+    "explanation": "The interviewer is hiring you, so make your own contribution clear with 'I', while honestly crediting the team with 'we'.",
+    "codex": "hv-star",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer",
+    "minKeywords": 2
+  },
+  {
+    "id": "hv-005",
+    "island": "hall-of-voices",
+    "level": 1,
+    "type": "recall",
+    "difficulty": 1,
+    "tags": [
+      "star",
+      "task"
+    ],
+    "prompt": "In STAR, what does the Task part describe?",
+    "accept": [
+      "responsibility|responsible|goal|role|objective|owned|challenge"
+    ],
+    "explanation": "Task: your responsibility or the goal you owned in that situation, so the interviewer knows what you were accountable for.",
+    "codex": "hv-star",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-006",
+    "island": "hall-of-voices",
+    "level": 1,
+    "type": "explain",
+    "difficulty": 2,
+    "tags": [
+      "intro",
+      "tell-me-about-yourself"
+    ],
+    "prompt": "Explain how you would structure 'Tell me about yourself' for a full-stack role.",
+    "accept": [
+      "present|current|now|today",
+      "past|experience|background|before",
+      "future|next|why|this role"
+    ],
+    "minKeywords": 2,
+    "explanation": "Present (what you do now and your stack), past (the experience that led here, one or two highlights) and future (why this role is your next step). Keep it to about a minute.",
+    "codex": "hv-people",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-007",
+    "island": "hall-of-voices",
+    "level": 1,
+    "type": "order",
+    "difficulty": 2,
+    "tags": [
+      "hard-bug",
+      "debugging"
+    ],
+    "prompt": "Put the parts of a strong 'hardest bug' story in order.",
+    "steps": [
+      "The symptom and its impact on users",
+      "How I reproduced it reliably",
+      "How I narrowed it down (logs, debugger, bisecting)",
+      "The root cause and the fix",
+      "The test or alert I added so it cannot return"
+    ],
+    "explanation": "Interviewers want to see a method: impact, reproduction, isolation, root cause, prevention.",
+    "codex": "hv-stories",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/debugger/debugging-absolute-beginners"
+  },
+  {
+    "id": "hv-008",
+    "island": "hall-of-voices",
+    "level": 1,
+    "type": "mcq",
+    "difficulty": 1,
+    "tags": [
+      "star",
+      "result",
+      "metrics"
+    ],
+    "prompt": "Which is the strongest Result statement?",
+    "accept": [
+      "number|metric|measurable|percent|from"
+    ],
+    "options": [
+      "It went really well and everyone was happy.",
+      "We fixed it eventually.",
+      "Page load fell from 4.1 s to 1.6 s and related support tickets halved.",
+      "I learned a lot about performance."
+    ],
+    "answer": 2,
+    "explanation": "Concrete before/after numbers make the impact believable. Add a lesson afterwards, not instead.",
+    "codex": "hv-star",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/Performance"
+  },
+  {
+    "id": "hv-009",
+    "island": "hall-of-voices",
+    "level": 1,
+    "type": "recall",
+    "difficulty": 1,
+    "tags": [
+      "migration",
+      "angular"
+    ],
+    "prompt": "In an Angular upgrade story, which CLI command do you mention for updating packages and running automatic code migrations?",
+    "accept": [
+      "ng update"
+    ],
+    "explanation": "ng update @angular/core @angular/cli updates the packages and runs the migration schematics that rewrite your code for breaking changes.",
+    "followUps": [
+      "hv-010"
+    ],
+    "codex": "hv-stories",
+    "source": "https://angular.dev/cli/update"
+  },
+  {
+    "id": "hv-010",
+    "island": "hall-of-voices",
+    "level": 2,
+    "type": "order",
+    "difficulty": 2,
+    "tags": [
+      "migration",
+      "angular",
+      "ng-update"
+    ],
+    "prompt": "Put the steps of the Angular major-version upgrade you describe in your migration story in order.",
+    "steps": [
+      "Read the Angular update guide for the exact from/to versions",
+      "Start from a clean branch with all tests passing",
+      "Run ng update @angular/core @angular/cli for the next major version",
+      "Review the automatic migrations and fix remaining breaking changes",
+      "Run unit and e2e tests, then release gradually and monitor"
+    ],
+    "explanation": "Plan with the update guide, start clean (ng update refuses a dirty git tree unless you pass --allow-dirty), let migrations do the mechanical work, fix the rest, verify and roll out carefully. Repeat per major version.",
+    "codex": "hv-stories",
+    "source": "https://angular.dev/update-guide"
+  },
+  {
+    "id": "hv-011",
+    "island": "hall-of-voices",
+    "level": 2,
+    "type": "mcq",
+    "difficulty": 2,
+    "tags": [
+      "migration",
+      "angular",
+      "ng-update"
+    ],
+    "prompt": "Why did you upgrade Angular one major version at a time?",
+    "accept": [
+      "one major|one version|each major|individually|step",
+      "migration|schematic"
+    ],
+    "options": [
+      "It was the only way to keep TypeScript 4",
+      "ng update does not support jumping several majors at once, and each version's migrations must run in sequence",
+      "It makes the bundle smaller",
+      "Angular only supports odd-numbered versions"
+    ],
+    "answer": 1,
+    "explanation": "Each major ships migrations written against the previous version. Updating one major at a time lets ng update run them in order and keeps every step small and testable.",
+    "codex": "hv-stories",
+    "source": "https://angular.dev/update-guide"
+  },
+  {
+    "id": "hv-012",
+    "island": "hall-of-voices",
+    "level": 2,
+    "type": "explain",
+    "difficulty": 3,
+    "tags": [
+      "conflict",
+      "teamwork"
+    ],
+    "prompt": "Tell me about a time you disagreed with a teammate about a technical approach. (Outline the answer you would give.)",
+    "accept": [
+      "listen|understand|their view",
+      "data|evidence|prototype|benchmark|measure",
+      "agree|decision|compromise|align",
+      "result|outcome|relationship|together"
+    ],
+    "minKeywords": 3,
+    "explanation": "Show that you listened, moved the debate to evidence (a spike, a benchmark), reached a decision you both committed to, and kept a good working relationship. State the outcome.",
+    "codex": "hv-people",
+    "source": "https://learn.microsoft.com/en-us/azure/devops/repos/git/about-pull-requests"
+  },
+  {
+    "id": "hv-013",
+    "island": "hall-of-voices",
+    "level": 2,
+    "type": "explain",
+    "difficulty": 3,
+    "tags": [
+      "feedback",
+      "growth"
+    ],
+    "prompt": "Tell me about a time you received critical feedback. (Outline the answer you would give.)",
+    "accept": [
+      "feedback|review|comment",
+      "listen|accept|thank|not defensive",
+      "change|changed|improve|applied",
+      "result|since|now|lesson|learned"
+    ],
+    "minKeywords": 3,
+    "explanation": "Name the specific feedback, show that you took it without defensiveness, explain what you changed and what improved since. That proves you can grow.",
+    "codex": "hv-people",
+    "source": "https://learn.microsoft.com/en-us/azure/devops/repos/git/about-pull-requests"
+  },
+  {
+    "id": "hv-014",
+    "island": "hall-of-voices",
+    "level": 2,
+    "type": "recall",
+    "difficulty": 2,
+    "tags": [
+      "why-this-role",
+      "motivation"
+    ],
+    "prompt": "A good 'Why this role?' answer connects three things. Name them.",
+    "accept": [
+      "company|product|mission|domain",
+      "role|stack|Angular|.NET|tech",
+      "skills|experience|fit|grow|learn"
+    ],
+    "minKeywords": 2,
+    "explanation": "The company/product and why it matters to you, how the role and stack fit your experience, and what you want to contribute or learn next.",
+    "codex": "hv-people",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-015",
+    "island": "hall-of-voices",
+    "level": 2,
+    "type": "mcq",
+    "difficulty": 2,
+    "tags": [
+      "failure",
+      "ownership"
+    ],
+    "prompt": "'Tell me about a failure.' Which approach is strongest?",
+    "accept": [
+      "own|responsibility|mistake",
+      "lesson|learned",
+      "changed|change|improve|differently"
+    ],
+    "options": [
+      "Say you have never really failed",
+      "Pick a real failure, own your part, and explain what you learned and changed",
+      "Describe a failure caused by a colleague",
+      "Pick a 'failure' that is really a strength, like working too hard"
+    ],
+    "answer": 1,
+    "explanation": "Interviewers test self-awareness. A genuine mistake, your ownership of it and the concrete change you made afterwards are what they listen for.",
+    "codex": "hv-people",
+    "source": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/incident-response"
+  },
+  {
+    "id": "hv-016",
+    "island": "hall-of-voices",
+    "level": 2,
+    "type": "order",
+    "difficulty": 2,
+    "tags": [
+      "project",
+      "storytelling"
+    ],
+    "prompt": "Order a two-minute walkthrough of a project on your CV.",
+    "steps": [
+      "One-line pitch: what the product does and for whom",
+      "My role, the team size and the stack",
+      "The hardest technical challenge and the decision I made",
+      "The outcome with numbers",
+      "What I would do differently now"
+    ],
+    "explanation": "Context first, then your role, then the interesting decision, the measurable result and reflection. Interviewers often dig into the challenge, so prepare details.",
+    "codex": "hv-star",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-017",
+    "island": "hall-of-voices",
+    "level": 2,
+    "type": "recall",
+    "difficulty": 1,
+    "tags": [
+      "migration",
+      "angular"
+    ],
+    "prompt": "Which official Angular resource lists the manual steps between your current version and your target version?",
+    "accept": [
+      "update guide|update-guide|angular.dev/update-guide"
+    ],
+    "explanation": "The Angular update guide (angular.dev/update-guide) generates a checklist for the chosen from/to versions and app complexity.",
+    "codex": "hv-stories",
+    "source": "https://angular.dev/update-guide"
+  },
+  {
+    "id": "hv-018",
+    "island": "hall-of-voices",
+    "level": 2,
+    "type": "mcq",
+    "difficulty": 2,
+    "tags": [
+      "hard-bug",
+      "debugging"
+    ],
+    "prompt": "Which detail most strengthens a 'hardest bug' story?",
+    "accept": [
+      "root cause|isolate|narrow",
+      "prevent|regression test|test|alert|monitoring"
+    ],
+    "options": [
+      "A list of every tool you have ever used",
+      "How you isolated the root cause and what you added to prevent it recurring",
+      "Who wrote the buggy code",
+      "How many late nights it took"
+    ],
+    "answer": 1,
+    "explanation": "Method and prevention show engineering maturity: you did not just patch the symptom, you made the system safer.",
+    "codex": "hv-stories",
+    "source": "https://learn.microsoft.com/en-us/visualstudio/debugger/debugging-absolute-beginners"
+  },
+  {
+    "id": "hv-019",
+    "island": "hall-of-voices",
+    "level": 3,
+    "type": "explain",
+    "difficulty": 3,
+    "tags": [
+      "hard-bug",
+      "star"
+    ],
+    "prompt": "Answer in STAR form: 'Tell me about the hardest bug you fixed.' (For example a memory leak from subscriptions that were never cleaned up.)",
+    "accept": [
+      "situation|context",
+      "task|responsible|my job",
+      "action|I did|investigated|profiled",
+      "root cause|cause",
+      "result|outcome",
+      "metric|percent|number|impact|ms|MB",
+      "learned|lesson|prevent|test"
+    ],
+    "explanation": "A full answer names the context and your responsibility, walks through the investigation (heap snapshots, DevTools, finding subscriptions without takeUntilDestroyed), states the root cause and fix, quantifies the result and ends with how you prevented it (lint rule, test, pattern).",
+    "codex": "hv-stories",
+    "source": "https://angular.dev/tools/devtools"
+  },
+  {
+    "id": "hv-020",
+    "island": "hall-of-voices",
+    "level": 3,
+    "type": "explain",
+    "difficulty": 4,
+    "tags": [
+      "migration",
+      "angular",
+      "star"
+    ],
+    "prompt": "Tell me about a framework migration you led, for example upgrading an Angular app several major versions.",
+    "accept": [
+      "situation|legacy|old version|outdated",
+      "ng update",
+      "migration|schematic|automatic",
+      "test|regression|e2e",
+      "one major|incremental|step|branch",
+      "result|impact|metric|faster|smaller"
+    ],
+    "explanation": "Describe why the upgrade mattered (support window, security, features), your plan (update guide, clean branch, one major at a time with ng update and its migrations), how you managed risk (tests, staged release) and the measurable result.",
+    "codex": "hv-stories",
+    "source": "https://angular.dev/reference/releases"
+  },
+  {
+    "id": "hv-021",
+    "island": "hall-of-voices",
+    "level": 3,
+    "type": "explain",
+    "difficulty": 4,
+    "tags": [
+      "conflict",
+      "deadline",
+      "trade-offs"
+    ],
+    "prompt": "Tell me about a time you pushed back on a deadline or scope from your lead.",
+    "accept": [
+      "situation|context",
+      "risk|trade-off|tradeoff",
+      "data|estimate|evidence",
+      "option|alternative|propose|scope",
+      "result|outcome|agreed",
+      "learned|lesson"
+    ],
+    "explanation": "Strong answers frame the risk with evidence (estimates, defect data), propose options (reduce scope, phase delivery) rather than just saying no, show the agreed outcome and what you learned about communicating early.",
+    "codex": "hv-people",
+    "source": "https://learn.microsoft.com/en-us/devops/plan/what-is-agile"
+  },
+  {
+    "id": "hv-022",
+    "island": "hall-of-voices",
+    "level": 3,
+    "type": "order",
+    "difficulty": 3,
+    "tags": [
+      "incident",
+      "postmortem"
+    ],
+    "prompt": "You are telling the story of a production incident you handled. Put the parts in order.",
+    "steps": [
+      "Detection and user impact",
+      "Mitigation to stop the bleeding (rollback, feature flag)",
+      "Root cause analysis",
+      "Permanent fix",
+      "Blameless review and follow-up actions (tests, alerts)"
+    ],
+    "explanation": "Mitigate first, investigate second. Ending with a blameless review and concrete follow-ups shows you improve the system, not just the code.",
+    "codex": "hv-stories",
+    "source": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/incident-response"
+  },
+  {
+    "id": "hv-023",
+    "island": "hall-of-voices",
+    "level": 3,
+    "type": "mcq",
+    "difficulty": 3,
+    "tags": [
+      "reflection",
+      "follow-up"
+    ],
+    "prompt": "After your story the interviewer asks: 'What would you do differently?' Which answer is strongest?",
+    "accept": [
+      "earlier|sooner|first",
+      "specific|concrete|process|test"
+    ],
+    "options": [
+      "Nothing, it went perfectly",
+      "I would add contract tests between the Angular client and the API earlier, because two of our bugs were mismatched DTOs",
+      "I would work harder",
+      "I would let someone else do it"
+    ],
+    "answer": 1,
+    "explanation": "A specific, reasoned change tied to evidence from the story shows reflection. 'Nothing' signals low self-awareness.",
+    "codex": "hv-star",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-024",
+    "island": "hall-of-voices",
+    "level": 3,
+    "type": "recall",
+    "difficulty": 3,
+    "tags": [
+      "metrics",
+      "performance"
+    ],
+    "prompt": "Name two metrics you could quote as the Result of a front-end performance story.",
+    "accept": [
+      "LCP|Largest Contentful Paint|load time|page load",
+      "bundle size|bundle|CLS|INP|error rate|conversion|Time to Interactive"
+    ],
+    "minKeywords": 2,
+    "explanation": "Core Web Vitals (Largest Contentful Paint, Interaction to Next Paint, Cumulative Layout Shift), load time, bundle size, error rate or conversion are concrete, comparable before/after numbers.",
+    "codex": "hv-star",
+    "source": "https://developer.mozilla.org/en-US/docs/Glossary/Largest_contentful_paint"
+  },
+  {
+    "id": "hv-025",
+    "island": "hall-of-voices",
+    "level": 3,
+    "type": "explain",
+    "difficulty": 3,
+    "tags": [
+      "why-this-role",
+      "motivation"
+    ],
+    "prompt": "Give your answer to 'Why do you want this Angular + .NET full-stack role?'",
+    "accept": [
+      "Angular",
+      ".NET|dotnet|C#|ASP.NET",
+      "product|company|mission|domain|users",
+      "experience|built|shipped|project",
+      "learn|grow|contribute|impact"
+    ],
+    "explanation": "Link the product and its users to what motivates you, show evidence that you have shipped with Angular and ASP.NET Core, and say what you want to contribute and learn in the role.",
+    "codex": "hv-people",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-026",
+    "island": "hall-of-voices",
+    "level": 3,
+    "type": "recall",
+    "difficulty": 3,
+    "tags": [
+      "migration",
+      "ng-update",
+      "git"
+    ],
+    "prompt": "In your migration story you started from a clean git tree. What does ng update do if the repository has uncommitted changes, and which flag overrides it?",
+    "accept": [
+      "clean|uncommitted|modified|refuse|error|stop",
+      "allow-dirty"
+    ],
+    "minKeywords": 2,
+    "explanation": "ng update stops when the repository has modified or untracked files, so migrations land in a reviewable commit. --allow-dirty overrides the check.",
+    "codex": "hv-stories",
+    "source": "https://angular.dev/cli/update"
+  },
+  {
+    "id": "hv-f01",
+    "island": "hall-of-voices",
+    "level": 4,
+    "type": "forge",
+    "difficulty": 3,
+    "tags": [
+      "star",
+      "hard-bug",
+      "rewrite"
+    ],
+    "prompt": "Rewrite this weak 'hardest bug' answer in STAR form. Use four labelled lines (Situation:, Task:, Action:, Result:), speak in the first person and put a number in the Result.",
+    "code": "We had a bug where the app got slow and it was hard but we fixed it in the end.",
+    "checks": [
+      {
+        "pattern": "^\\s*Situation\\s*:",
+        "mustMatch": true,
+        "message": "Start a line with 'Situation:'."
+      },
+      {
+        "pattern": "^\\s*Task\\s*:",
+        "mustMatch": true,
+        "message": "Add a 'Task:' line."
+      },
+      {
+        "pattern": "^\\s*Action\\s*:.*\\bI\\b",
+        "mustMatch": true,
+        "message": "The 'Action:' line should say what I did."
+      },
+      {
+        "pattern": "^\\s*Result\\s*:.*\\d",
+        "mustMatch": true,
+        "message": "The 'Result:' line needs a number (metric)."
+      }
+    ],
+    "explanation": "Example: Situation: Our Angular dashboard slowed down after an hour of use. Task: I owned the investigation. Action: I took heap snapshots, found subscriptions never unsubscribed and added takeUntilDestroyed. Result: Memory stayed flat at 120 MB and complaints stopped; I added a lint rule.",
+    "codex": "hv-star",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  },
+  {
+    "id": "hv-f02",
+    "island": "hall-of-voices",
+    "level": 4,
+    "type": "forge",
+    "difficulty": 3,
+    "tags": [
+      "migration",
+      "angular",
+      "rewrite"
+    ],
+    "prompt": "Rewrite this migration answer so it mentions ng update, how you verified it with tests, and a Result line with a number. Keep the labelled STAR lines.",
+    "code": "Situation: Our app was on an old Angular version.\nTask: Upgrade it.\nAction: We changed a lot of things.\nResult: It works now.",
+    "checks": [
+      {
+        "pattern": "ng update",
+        "mustMatch": true,
+        "message": "Mention ng update."
+      },
+      {
+        "pattern": "[Tt]ests?\\b",
+        "mustMatch": true,
+        "message": "Say how you verified the upgrade with tests."
+      },
+      {
+        "pattern": "^\\s*Action\\s*:.*\\bI\\b",
+        "mustMatch": true,
+        "message": "The 'Action:' line should say what I did, not 'we'."
+      },
+      {
+        "pattern": "^\\s*Result\\s*:.*\\d",
+        "mustMatch": true,
+        "message": "The 'Result:' line needs a number."
+      }
+    ],
+    "explanation": "Example Action: I followed the update guide and ran ng update one major at a time, fixed what the migrations could not, and ran our unit and e2e tests after each step. Result: we moved four majors in 3 weeks with zero production incidents.",
+    "codex": "hv-stories",
+    "source": "https://angular.dev/update-guide"
+  },
+  {
+    "id": "hv-f03",
+    "island": "hall-of-voices",
+    "level": 4,
+    "type": "forge",
+    "difficulty": 3,
+    "tags": [
+      "conflict",
+      "rewrite"
+    ],
+    "prompt": "This conflict answer blames a colleague. Rewrite it: no blame, show that you listened, how you reached a decision together, and a Result line.",
+    "code": "Mark wanted NgRx everywhere, which was stupid. It was his fault the sprint slipped, so I went to the manager and got my way.",
+    "checks": [
+      {
+        "pattern": "\\b(stupid|fault|blame)\\b",
+        "mustMatch": false,
+        "message": "Remove blaming words (stupid, fault, blame)."
+      },
+      {
+        "pattern": "[Ll]isten|[Uu]nderst(an|oo)d",
+        "mustMatch": true,
+        "message": "Show that you listened to or understood their view."
+      },
+      {
+        "pattern": "[Aa]gree|[Dd]ecid|[Cc]ompromis|[Aa]lign",
+        "mustMatch": true,
+        "message": "Say how you agreed or decided together."
+      },
+      {
+        "pattern": "^\\s*Result\\s*:",
+        "mustMatch": true,
+        "message": "Add a 'Result:' line."
+      }
+    ],
+    "explanation": "Example: I listened to why Mark wanted NgRx (predictable state), proposed a small spike comparing it with signal-based services, and we agreed on NgRx only for the cart. Result: the feature shipped on time and we kept working well together.",
+    "codex": "hv-people",
+    "source": "https://learn.microsoft.com/en-us/devops/plan/what-is-agile"
+  },
+  {
+    "id": "hv-f04",
+    "island": "hall-of-voices",
+    "level": 4,
+    "type": "forge",
+    "difficulty": 2,
+    "tags": [
+      "why-this-role",
+      "rewrite"
+    ],
+    "prompt": "Rewrite this 'Why this role?' answer: drop the money talk, mention the stack (Angular and .NET), and say what draws you to the product or its users.",
+    "code": "Honestly I need a job and the salary is good.",
+    "checks": [
+      {
+        "pattern": "[Ss]alary|[Mm]oney|\\b[Pp]ay\\b",
+        "mustMatch": false,
+        "message": "Do not lead with salary or money."
+      },
+      {
+        "pattern": "Angular",
+        "mustMatch": true,
+        "message": "Mention Angular."
+      },
+      {
+        "pattern": "\\.NET|C#|ASP\\.NET",
+        "mustMatch": true,
+        "message": "Mention .NET (or C# / ASP.NET Core)."
+      },
+      {
+        "pattern": "[Pp]roduct|[Uu]sers|[Cc]ustomers|[Mm]ission",
+        "mustMatch": true,
+        "message": "Say what draws you to the product, users or mission."
+      }
+    ],
+    "explanation": "Example: Your product helps clinics schedule patients, and I like work where users feel the difference. I have shipped Angular and ASP.NET Core apps end to end, and I want to grow into owning features from API to UI here.",
+    "codex": "hv-people",
+    "source": "https://learn.microsoft.com/en-us/training/career-paths/developer"
+  }
+]

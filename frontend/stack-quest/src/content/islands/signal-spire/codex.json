@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ss-signals",
+    "title": "The First Pulse: signals",
+    "body": "A signal is a wrapper around a value that notifies consumers when it changes. signal(0) creates a writable signal; read it by calling it, change it with set() or update().\n\ncomputed(() => ...) derives a read-only signal. It is lazy (it runs only when read) and memoized (it re-runs only when one of the signals it read has changed). Dependencies are tracked dynamically: only signals actually read during the last run count.\n\nSignals compare with Object.is by default, so setting the same primitive does nothing, and mutating an object in place is invisible. Always produce a new reference.",
+    "code": "const count = signal(0);\nconst double = computed(() => count() * 2);\n\ncount.set(3);\ncount.update(c => c + 1);\nconsole.log(double()); // 8",
+    "source": "https://angular.dev/guide/signals"
+  },
+  {
+    "id": "ss-effects",
+    "title": "Derived Crystals: effect and linkedSignal",
+    "body": "effect(() => ...) runs side effects whenever the signals it reads change. It always runs at least once, must be created in an injection context (or given an injector), and is destroyed with its component. Use it for syncing to non-signal APIs (localStorage, logging, canvas), not for deriving state: that is what computed is for.\n\nuntracked(() => x()) reads a signal without making it a dependency.\n\nlinkedSignal is a writable signal whose value resets from a source computation whenever the source changes, e.g. the 'selected option' that should reset when the option list changes but can still be set by the user.",
+    "code": "readonly options = input<string[]>([]);\nreadonly selected = linkedSignal(() => this.options()[0]);\n\nconstructor() {\n  effect(() => localStorage.setItem('sel', this.selected() ?? ''));\n}",
+    "source": "https://angular.dev/guide/signals/linked-signal"
+  },
+  {
+    "id": "ss-zoneless",
+    "title": "Zoneless Summit: change detection",
+    "body": "Zone.js used to patch every async API so Angular knew when to run change detection. Zoneless apps (the default for new apps since v21, provideZonelessChangeDetection) drop zone.js and instead schedule change detection when something tells Angular a view changed: a signal read in a template is set, an event handler in the template runs, markForCheck() is called (the async pipe does this), or an input changes.\n\nOnPush components are only checked when an input reference changes, an event fires inside them, a signal they read changes, or they are marked dirty. Signals plus OnPush plus zoneless means Angular only refreshes the views that actually depend on changed state.\n\nSo in zoneless apps, setTimeout(() => this.x = 5) on a plain field will NOT update the view; use a signal.",
+    "code": "export const appConfig: ApplicationConfig = {\n  providers: [provideZonelessChangeDetection()],\n};\n\n@Component({ changeDetection: ChangeDetectionStrategy.OnPush, ... })\nexport class Clock {\n  readonly now = signal(new Date());\n}",
+    "source": "https://angular.dev/guide/zoneless"
+  }
+]

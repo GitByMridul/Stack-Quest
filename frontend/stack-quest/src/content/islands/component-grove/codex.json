@@ -1,0 +1,37 @@
+[
+  {
+    "id": "cg-ts",
+    "title": "Roots of TypeScript",
+    "body": "Angular is written in TypeScript, and interviews love the type system. An interface describes the shape of an object; it disappears after compilation (it is a compile-time only construct). A type alias can name any type, including unions like 'idle' | 'loading' | 'done'.\n\nUnion types plus narrowing (typeof, in, equality checks, discriminant properties) let the compiler know which branch you are in. Generics (<T>) let one function or class work with many types while keeping them type-safe.\n\nWith strict mode on, null and undefined are not assignable to other types (strictNullChecks), and implicit any is an error. 'unknown' is the safe top type: you must narrow it before use, unlike 'any', which switches type checking off.",
+    "code": "type Status = 'idle' | 'loading' | 'done';\n\ninterface User { id: number; name: string; email?: string }\n\nfunction first<T>(items: T[]): T | undefined {\n  return items[0];\n}\n\nfunction label(v: string | number) {\n  return typeof v === 'string' ? v.toUpperCase() : v.toFixed(2); // narrowing\n}",
+    "source": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+  },
+  {
+    "id": "cg-components",
+    "title": "Components, the trees of the Grove",
+    "body": "A component is a TypeScript class with the @Component decorator: a selector (where it is used), a template (what it renders) and optional styles. Components form a tree: the root component bootstraps, and every child is declared in a parent template.\n\nSince Angular 19 components are standalone by default: no NgModule. A component lists what its template uses (other components, directives, pipes) in its own imports array. Styles are encapsulated by default (emulated view encapsulation), so a component's CSS does not leak out.\n\nThe app starts in main.ts with bootstrapApplication(App, appConfig); appConfig holds application-wide providers such as provideRouter.",
+    "code": "import { Component } from '@angular/core';\nimport { UpperCasePipe } from '@angular/common';\n\n@Component({\n  selector: 'app-greeting',\n  imports: [UpperCasePipe],\n  template: `<h1>Hello {{ name | uppercase }}</h1>`,\n  styles: `h1 { color: seagreen; }`,\n})\nexport class Greeting {\n  name = 'Dev-Mage';\n}",
+    "source": "https://angular.dev/guide/components"
+  },
+  {
+    "id": "cg-templates",
+    "title": "The Template Canopy",
+    "body": "Templates bind data in four ways. Interpolation {{ expr }} renders text. Property binding [prop]=\"expr\" sets a DOM or component property. Event binding (event)=\"handler($event)\" listens. Two-way binding [(value)]=\"x\" is property + event binding together (the 'banana in a box').\n\nBuilt-in control flow replaced *ngIf/*ngFor/*ngSwitch: @if / @else if / @else, @for (item of items; track item.id) with @empty, and @switch / @case. @for requires a track expression so Angular can reuse DOM nodes when the list changes.\n\nPipes (value | pipe:arg) transform values for display. Pure pipes only re-run when the input reference changes.",
+    "code": "@if (user(); as u) {\n  <p>Welcome {{ u.name }}</p>\n} @else {\n  <button (click)=\"login()\">Log in</button>\n}\n\n<ul>\n  @for (todo of todos(); track todo.id) {\n    <li [class.done]=\"todo.done\">{{ todo.title }}</li>\n  } @empty {\n    <li>Nothing to do</li>\n  }\n</ul>",
+    "source": "https://angular.dev/guide/templates/control-flow"
+  },
+  {
+    "id": "cg-io",
+    "title": "Inputs, outputs and the flow of sap",
+    "body": "Data flows down through inputs and events flow up through outputs. input() creates a signal input: read it by calling it (this.size()). input.required<T>() makes the parent provide it. Inputs can transform values (transform: booleanAttribute) and be aliased.\n\noutput<T>() creates an output; the child calls this.saved.emit(value) and the parent listens with (saved)=\"onSaved($event)\".\n\nmodel() creates a two-way bindable signal: the child can set it, and the parent can bind [(checked)]=\"isOn\". Content projection with <ng-content> lets the parent pass markup into the child's template.",
+    "code": "export class Rating {\n  readonly max = input(5);\n  readonly label = input.required<string>();\n  readonly value = model(0);           // [(value)] in the parent\n  readonly changed = output<number>();\n\n  pick(n: number) {\n    this.value.set(n);\n    this.changed.emit(n);\n  }\n}",
+    "source": "https://angular.dev/guide/components/inputs"
+  },
+  {
+    "id": "cg-forge",
+    "title": "The Code Forge",
+    "body": "In the Forge you fix real code. Read the task, edit the snippet, then press 'Run checks'. Each check looks for a pattern in your code, so write idiomatic, modern Angular: signal inputs, output(), built-in control flow with track, and standalone imports.\n\nYou can run the checks as often as you like. Passing on the first run is a critical hit.",
+    "code": "// before\n@Input() size = 32;\n@Output() closed = new EventEmitter<void>();\n\n// after\nsize = input(32);\nclosed = output<void>();",
+    "source": "https://angular.dev/guide/components/outputs"
+  }
+]

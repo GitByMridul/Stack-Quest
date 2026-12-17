@@ -1,0 +1,23 @@
+[
+  {
+    "id": "rr-routes",
+    "title": "The Map Room: routes, guards and resolvers",
+    "body": "Routes are an array of objects registered with provideRouter(routes). The router uses the first route that matches, so the wildcard route '**' must come last. <router-outlet> renders the matched component, and withComponentInputBinding() lets route params and resolved data arrive as component inputs.\n\nloadComponent: () => import('./x').then(m => m.X) lazily loads one standalone component; loadChildren loads a Routes array. The code is split into its own chunk and downloaded only on first navigation, which keeps the initial bundle small. Do not also import the component statically, or it ends up in the main bundle again.\n\nGuards are plain functions: CanMatchFn (decides whether a route config is used at all, before lazy code loads), CanActivateFn, CanActivateChildFn and CanDeactivateFn. Return true, false, a UrlTree or a RedirectCommand to redirect. A ResolveFn fetches data before the component activates, so the navigation waits for it.",
+    "code": "export const authGuard: CanActivateFn = () => {\n  const auth = inject(AuthService);\n  const router = inject(Router);\n  return auth.isLoggedIn() ? true : router.createUrlTree(['/login']);\n};\n\nexport const routes: Routes = [\n  { path: 'admin', canActivate: [authGuard],\n    loadComponent: () => import('./admin/admin').then(m => m.Admin) },\n  { path: '**', component: NotFound },\n];",
+    "source": "https://angular.dev/guide/routing/define-routes"
+  },
+  {
+    "id": "rr-di",
+    "title": "The Root Network: dependency injection",
+    "body": "Angular has two injector hierarchies. Environment injectors hold providers from providedIn: 'root', bootstrapApplication / appConfig and route providers; they create app-wide (or route-wide) singletons. Element injectors come from a component's or directive's providers array: each component instance gets its own instance, shared with its children in the view.\n\nA provider maps a token to how a value is made: useClass (a class to instantiate), useValue (a ready value), useFactory (a function, which may call inject()) and useExisting (an alias). For values that are not classes, such as config strings, create a typed InjectionToken<T>; give it a factory to make it tree-shakable.\n\ninject() only works in an injection context: field initializers, constructors, provider factories, and functional guards, resolvers and interceptors while they run synchronously. Calling it later, in a method or async callback, throws NG0203.",
+    "code": "export const API_URL = new InjectionToken<string>('API_URL', {\n  providedIn: 'root',\n  factory: () => 'https://api.example.com',\n});\n\nproviders: [\n  { provide: Logger, useClass: ConsoleLogger },\n  { provide: API_URL, useValue: '/api' },\n  { provide: Cache, useFactory: () => new Cache(inject(API_URL)) },\n]",
+    "source": "https://angular.dev/guide/di/hierarchical-dependency-injection"
+  },
+  {
+    "id": "rr-render",
+    "title": "The Sunken Vault: @defer, SSR and hydration",
+    "body": "@defer { ... } splits the block's standalone dependencies into a separate chunk that loads only when a trigger fires: on idle (the default), on viewport, on interaction, on hover, on timer(...) or when a condition is true. @placeholder shows before loading starts, @loading while it loads and @error if it fails. A dependency referenced elsewhere in the same file outside the block is loaded eagerly.\n\nServer-side rendering renders the HTML on the server, so users and crawlers see content before JavaScript loads. Hydration (provideClientHydration()) then reuses that server DOM instead of destroying and re-rendering it, avoiding flicker. Incremental hydration lets @defer blocks stay dehydrated until a hydrate trigger fires.\n\nCode that runs during SSR must not touch browser-only globals such as window, document or localStorage. Put it in afterNextRender(), which only runs in the browser, or guard it with isPlatformBrowser.",
+    "code": "@defer (on viewport) {\n  <app-sales-chart [data]=\"sales()\" />\n} @placeholder {\n  <div class=\"chart-skeleton\"></div>\n} @loading (minimum 300ms) {\n  <app-spinner />\n}",
+    "source": "https://angular.dev/guide/templates/defer"
+  }
+]
